@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type FormEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { ArrowUp } from "lucide-react";
 import type { Stage } from "./engine";
 import { AGENTS, type AgentId } from "./agents";
 import { Sprite } from "./sprite";
@@ -16,6 +24,8 @@ interface SmashProps {
   loose?: number;
   /** Letters in the longest line, for titles that come from the CMS. */
   longest?: number;
+  /** Lets the agents live their own lives and answer visitors. */
+  alive?: boolean;
   children?: ReactNode;
   floor?: ReactNode;
 }
@@ -28,6 +38,7 @@ export function Smash({
   className = "",
   loose,
   longest,
+  alive = false,
   children,
   floor,
 }: SmashProps) {
@@ -45,19 +56,25 @@ export function Smash({
     void Promise.all([
       import("matter-js"),
       import("./engine"),
+      alive ? import("./life") : undefined,
       document.fonts.ready,
       image instanceof HTMLImageElement
         ? image.decode().catch(() => undefined)
         : undefined,
-    ]).then(([matter, engine]) => {
+    ]).then(([matter, engine, life]) => {
       if (gone) return;
       const s = new engine.Stage(el, matter.default, still);
       stage.current = s;
+      const write = (name: string) => (line: string) => {
+        const out = el.querySelector(`[data-${name}]`);
+        if (out) out.textContent = line;
+      };
+      if (life) s.life = new life.Life(s, write("news"), write("heard"));
+      if (life && !still) s.wake();
       el.dataset.ready = "1";
       if (loose !== undefined && !still)
         timer = window.setTimeout(() => {
           if (!s.touched) s.nudge(loose);
-          s.invite();
         }, 700);
     });
     return () => {
@@ -66,7 +83,24 @@ export function Smash({
       stage.current?.destroy();
       stage.current = null;
     };
-  }, [loose, text]);
+  }, [loose, text, alive]);
+
+  const speak = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const input = e.currentTarget.elements.namedItem("line") as HTMLInputElement;
+    const line = input.value.trim();
+    if (!line) return;
+    input.value = "";
+    void stage.current?.life?.hear(line);
+  };
+  /** Shows how the agent under the pointer feels. */
+  const feel = (e: PointerEvent<HTMLDivElement>) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-bot]");
+    const bot = stage.current?.bots.find((b) => b.el === el);
+    const tag = el?.querySelector("[data-tag]");
+    if (bot && tag)
+      tag.textContent = `${bot.name}, ${stage.current?.life?.describe(bot)}`;
+  };
 
   return (
     <div
@@ -96,16 +130,36 @@ export function Smash({
         </span>
       </Tag>
       {children}
-      <div aria-hidden="true">
+      <div aria-hidden="true" onPointerOver={alive ? feel : undefined}>
         {agents.map((id) => (
           <div className="bot" data-bot={AGENTS[id]} key={id}>
             <span className="bot-bubble" data-bubble="" />
             <Sprite id={id} />
+            {alive && <span className="bot-tag" data-tag="" />}
           </div>
         ))}
       </div>
       <div className="smash-floor" data-floor="">
         {floor}
+        {alive && (
+          <>
+            <p className="smash-news" data-news="" aria-hidden="true" />
+            <p className="sr-only" data-heard="" aria-live="polite" />
+            <form className="smash-say" onSubmit={speak}>
+              <input
+                name="line"
+                maxLength={160}
+                autoComplete="off"
+                enterKeyHint="send"
+                placeholder="Say something to them"
+                aria-label="Say something to the agents"
+              />
+              <button type="submit" aria-label="Send">
+                <ArrowUp aria-hidden="true" />
+              </button>
+            </form>
+          </>
+        )}
         <button
           type="button"
           className="smash-btn"

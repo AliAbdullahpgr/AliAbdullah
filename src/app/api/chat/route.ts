@@ -6,7 +6,8 @@ import {
   type ModelMessage,
   type ModelTool,
 } from "~/server/commandcode";
-import { rateLimitters, redis } from "~/server/ratelimit";
+import { overDailyCap } from "~/server/daily-cap";
+import { rateLimitters } from "~/server/ratelimit";
 
 export const runtime = "nodejs";
 export const maxDuration = 100;
@@ -14,8 +15,6 @@ export const maxDuration = 100;
 const MAX_QUESTION = 600;
 const MAX_REPLY = 2000;
 const MAX_TURNS = 12;
-/** Caps what one day can cost the API plan, across all visitors. */
-const ANSWERS_PER_DAY = 300;
 
 const tools: ModelTool[] = [
   {
@@ -43,18 +42,6 @@ interface ChatBody {
 
 const problem = (error: string, status: number) =>
   Response.json({ error }, { status });
-
-async function overDailyCap() {
-  if (!redis) return false;
-  try {
-    const key = `chat-answers:${new Date().toISOString().slice(0, 10)}`;
-    const used = await redis.incr(key);
-    if (used === 1) await redis.expire(key, 172_800);
-    return used > ANSWERS_PER_DAY;
-  } catch {
-    return false;
-  }
-}
 
 export async function POST(req: Request) {
   if (!process.env.COMMANDCODE_API_KEY)

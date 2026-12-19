@@ -31,6 +31,7 @@ async function* streamOnce(
   model: string,
   messages: ModelMessage[],
   tools: ModelTool[],
+  temperature: number,
 ): AsyncGenerator<ModelEvent> {
   const response = await fetch(ENDPOINT, {
     method: "POST",
@@ -43,17 +44,19 @@ async function* streamOnce(
       messages,
       stream: true,
       reasoning_effort: "low",
-      temperature: 0.4,
+      temperature,
       // Covers the model's thinking as well as the short answer.
       max_tokens: 2000,
-      tools: tools.map(({ name, description }) => ({
-        type: "function",
-        function: {
-          name,
-          description,
-          parameters: { type: "object", properties: {} },
-        },
-      })),
+      ...(tools.length > 0 && {
+        tools: tools.map(({ name, description }) => ({
+          type: "function",
+          function: {
+            name,
+            description,
+            parameters: { type: "object", properties: {} },
+          },
+        })),
+      }),
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -82,6 +85,14 @@ async function* streamOnce(
   }
 }
 
+/** One answer from the quicker servers, for short replies someone is waiting on. */
+export async function askQuickly(messages: ModelMessage[]) {
+  let answer = "";
+  for await (const event of streamOnce(RETRY_MODEL, messages, [], 0.9))
+    if ("text" in event) answer += event.text;
+  return answer;
+}
+
 /** Streams an answer. A second model takes over only if nothing has been sent yet. */
 export async function* streamChat(
   messages: ModelMessage[],
@@ -89,7 +100,7 @@ export async function* streamChat(
 ): AsyncGenerator<ModelEvent> {
   let started = false;
   try {
-    for await (const event of streamOnce(MODEL, messages, tools)) {
+    for await (const event of streamOnce(MODEL, messages, tools, 0.4)) {
       started = true;
       yield event;
     }
@@ -98,5 +109,5 @@ export async function* streamChat(
     if (started) throw error;
     console.warn(`Chat request failed, retrying on ${RETRY_MODEL}`, error);
   }
-  yield* streamOnce(RETRY_MODEL, messages, tools);
+  yield* streamOnce(RETRY_MODEL, messages, tools, 0.4);
 }

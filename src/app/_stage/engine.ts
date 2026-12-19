@@ -1,8 +1,11 @@
 import type Matter from "matter-js";
+import { AGENTS, type AgentId } from "./agents";
+import type { Life } from "./life";
+import { MINDS } from "./minds";
 
 type M = typeof Matter;
 
-interface Piece {
+export interface Piece {
   el: HTMLElement;
   char: string;
   /** Centre of the drawn letter, relative to the stage. */
@@ -18,7 +21,8 @@ interface Piece {
   body: Matter.Body | null;
 }
 
-interface Bot {
+export interface Bot {
+  id: AgentId;
   el: HTMLElement;
   bubble: HTMLElement;
   name: string;
@@ -35,16 +39,13 @@ interface Bot {
     | "lift"
     | "carry"
     | "return"
-    | "grabbed"
-    | "thrown";
-  vx: number;
-  vy: number;
+    | "acting";
   /** Tumble, in radians. */
   spin: number;
-  /** Milliseconds left of rising instead of falling. */
-  lift: number;
-  /** Letters knocked off in this flight. */
-  hits: number;
+  /** Set to stop a run early. */
+  halt: boolean;
+  /** A letter being carried for fun rather than fixed. */
+  prize: Piece | null;
   t: number;
   target: Piece | null;
   from: { x: number; y: number; a: number };
@@ -69,18 +70,9 @@ const ARGUMENTS: [string, string][] = [
   ["Needs a rewrite.", "It's one letter."],
 ];
 
-const LANDINGS = ["Rude.", "Again!", "I meant that.", "Wheee.", "Ten out of ten."];
-
-interface Grab {
-  bot: Bot;
-  id: number;
-  dx: number;
-  dy: number;
-  x: number;
-  y: number;
-  t: number;
-  moved: number;
-}
+const CODES = new Map(
+  (Object.keys(AGENTS) as AgentId[]).map((id) => [AGENTS[id] as string, id]),
+);
 
 const STEP = 1000 / 60;
 
@@ -90,22 +82,22 @@ const STEP = 1000 / 60;
  */
 export class Stage {
   private pieces: Piece[] = [];
-  private bots: Bot[] = [];
+  bots: Bot[] = [];
+  life: Life | null = null;
   private flights: Flight[] = [];
   private engine: Matter.Engine | null = null;
-  private width = 0;
+  width = 0;
   private height = 0;
-  private floor = 0;
+  floor = 0;
   private em = 0;
-  private botSize = 0;
-  private reach: [number, number] = [0, 0];
+  botSize = 0;
+  reach: [number, number] = [0, 0];
   private frame = 0;
   private last = 0;
   private carry = 0;
   private visible = true;
   private pointer: { x: number; y: number; t: number } | null = null;
   private timers = new Set<number>();
-  private grab: Grab | null = null;
   private round = 0;
   private broke = false;
   private cleanup: (() => void)[] = [];
@@ -114,7 +106,7 @@ export class Stage {
   constructor(
     private root: HTMLElement,
     private matter: M,
-    private reduced: boolean,
+    readonly reduced: boolean,
   ) {
     this.measure();
     let width = root.clientWidth;
@@ -123,6 +115,7 @@ export class Stage {
       if (root.clientWidth === width) return;
       width = root.clientWidth;
       this.measure();
+      this.life?.reset();
     });
     resize.observe(root);
     const seen = new IntersectionObserver(([entry]) => {
@@ -134,11 +127,6 @@ export class Stage {
     const move = (e: PointerEvent) => this.onMove(e);
     const click = (e: MouseEvent) => this.onClick(e);
     const leave = () => (this.pointer = null);
-    const down = (e: PointerEvent) => this.onDown(e);
-    const up = (e: PointerEvent) => this.onUp(e);
-    root.addEventListener("pointerdown", down);
-    root.addEventListener("pointerup", up);
-    root.addEventListener("pointercancel", up);
     root.addEventListener("pointermove", move);
     root.addEventListener("pointerleave", leave);
     root.addEventListener("click", click);
@@ -146,9 +134,6 @@ export class Stage {
       () => resize.disconnect(),
       () => clearInterval(strolling),
       () => seen.disconnect(),
-      () => root.removeEventListener("pointerdown", down),
-      () => root.removeEventListener("pointerup", up),
-      () => root.removeEventListener("pointercancel", up),
       () => root.removeEventListener("pointermove", move),
       () => root.removeEventListener("pointerleave", leave),
       () => root.removeEventListener("click", click),
@@ -156,6 +141,7 @@ export class Stage {
   }
 
   destroy() {
+    this.life?.reset();
     cancelAnimationFrame(this.frame);
     this.timers.forEach((t) => clearTimeout(t));
     this.cleanup.forEach((fn) => fn());
@@ -166,6 +152,7 @@ export class Stage {
   /** Knock every letter off, starting from the left. */
   smashAll() {
     this.touched = true;
+    this.life?.alarm();
     this.pieces.forEach((p) => {
       if (p.state !== "home") return;
       this.later((p.cx / this.width) * 260, () =>
@@ -181,21 +168,17 @@ export class Stage {
       .forEach((p) => this.knock(p, (Math.random() - 0.5) * 8, -7));
   }
 
-  /** Until someone plays, one agent asks to be thrown. */
-  invite() {
-    this.later(5200, () => {
-      const bot = this.bots.find((b) => b.name === "Claude Code");
-      if (bot && bot.mode === "idle" && !this.touched) this.say(bot, "Throw me.");
-      if (!this.touched) this.invite();
-    });
-  }
-
   nudge(index: number) {
     const p = this.pieces[index];
     if (p) this.knock(p, 2.5, -5);
   }
 
-  private later(ms: number, fn: () => void) {
+  /** True while letters are off the headline and nobody is playing with them. */
+  get broken() {
+    return this.pieces.some((p) => p.state === "loose" || p.state === "claimed");
+  }
+
+  later(ms: number, fn: () => void) {
     const id = window.setTimeout(() => {
       this.timers.delete(id);
       fn();
@@ -208,7 +191,6 @@ export class Stage {
     const root = this.root;
     this.pieces.forEach((p) => this.rest(p));
     this.flights = [];
-    this.grab = null;
     const box = root.getBoundingClientRect();
     this.width = box.width;
     this.height = box.height;
@@ -304,6 +286,7 @@ export class Stage {
       const station =
         this.botSize * 0.9 + (span * (i + 0.35)) / Math.max(els.length, 1);
       const bot: Bot = {
+        id: CODES.get(el.dataset.bot ?? "") ?? "claude",
         el,
         bubble: el.querySelector<HTMLElement>("[data-bubble]")!,
         name: el.dataset.bot ?? "",
@@ -313,11 +296,9 @@ export class Stage {
         dir: i % 2 ? -1 : 1,
         roll: 0,
         mode: "idle",
-        vx: 0,
-        vy: 0,
         spin: 0,
-        lift: 0,
-        hits: 0,
+        halt: false,
+        prize: null,
         t: 0,
         target: null,
         from: { x: 0, y: 0, a: 0 },
@@ -384,10 +365,6 @@ export class Stage {
     const box = this.root.getBoundingClientRect();
     const x = e.clientX - box.left;
     const y = e.clientY - box.top;
-    if (this.grab?.id === e.pointerId) {
-      this.drag(this.grab, x, y, e.timeStamp);
-      return;
-    }
     for (const bot of this.bots) {
       if (bot.mode !== "idle" || Math.abs(x - bot.x) < this.botSize / 3) continue;
       bot.dir = x > bot.x ? 1 : -1;
@@ -427,195 +404,116 @@ export class Stage {
     }
   }
 
-  private onDown(e: PointerEvent) {
-    if (this.reduced || e.button !== 0 || this.grab) return;
-    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-bot]");
-    const bot = this.bots.find((b) => b.el === el);
-    if (!bot || !el) return;
-    e.preventDefault();
-    el.setPointerCapture(e.pointerId);
-    const box = this.root.getBoundingClientRect();
-    const x = e.clientX - box.left;
-    const y = e.clientY - box.top;
-    this.touched = true;
-    this.drop(bot);
-    bot.mode = "grabbed";
-    bot.vx = bot.vy = bot.spin = bot.lift = bot.hits = 0;
-    el.dataset.grab = "1";
-    delete el.dataset.walk;
-    delete el.dataset.trick;
-    this.grab = {
-      bot,
-      id: e.pointerId,
-      dx: bot.x - x,
-      dy: bot.y - y,
-      x,
-      y,
-      t: e.timeStamp,
-      moved: 0,
-    };
-    this.wake();
-  }
-
-  private drag(g: Grab, x: number, y: number, t: number) {
-    const ms = Math.max(t - g.t, 4);
-    const S = this.botSize;
-    const { bot } = g;
-    g.moved += Math.hypot(x - g.x, y - g.y);
-    // Pixels per frame, smoothed so one odd event cannot decide the throw.
-    bot.vx = bot.vx * 0.4 + ((x - g.x) / ms) * STEP * 0.6;
-    bot.vy = bot.vy * 0.4 + ((y - g.y) / ms) * STEP * 0.6;
-    if (Math.abs(x - g.x) > 1) bot.dir = x > g.x ? 1 : -1;
-    g.x = x;
-    g.y = y;
-    g.t = t;
-    bot.x = Math.max(S / 2, Math.min(this.width - S / 2, x + g.dx));
-    bot.y = Math.max(S, Math.min(this.floor, y + g.dy));
-    bot.spin = Math.max(-0.5, Math.min(0.5, bot.vx * 0.03));
-    this.bump(bot);
-  }
-
-  private onUp(e: PointerEvent) {
-    const g = this.grab;
-    if (!g || g.id !== e.pointerId) return;
-    this.grab = null;
-    const { bot } = g;
-    delete bot.el.dataset.grab;
-    const held = e.timeStamp - g.t > 90 || e.type === "pointercancel";
-    const cap = (v: number) => (held ? 0 : Math.max(-46, Math.min(46, v)));
-    bot.vx = cap(bot.vx * 1.25);
-    bot.vy = cap(bot.vy * 1.25);
-    this.launch(bot);
-    if (g.moved < 8 && e.type === "pointerup") this.trick(bot);
-  }
-
-  private launch(bot: Bot) {
-    bot.mode = "thrown";
-    bot.hits = 0;
-    bot.el.dataset.fly = "1";
-    this.wake();
-  }
-
-  /** A tap makes each agent do the thing its shape is good at. */
-  private trick(bot: Bot) {
-    const S = this.botSize;
-    if (bot.name === "Claude Code") {
-      bot.vy = -Math.sqrt(2 * 0.95 * (this.floor - S * 1.6));
-      this.say(bot, "Found a bug.");
-    } else if (bot.name === "Antigravity") {
-      bot.lift = 1700;
-      this.say(bot, "Up.");
-    } else if (bot.name === "Command Code") {
-      bot.vx = bot.x < this.width / 2 ? 24 : -24;
-      bot.vy = -19;
-      this.say(bot, "Control.");
-    } else if (bot.name === "Codex") {
-      bot.vx = bot.dir * 9;
-      bot.vy = -25;
-      this.say(bot, "exit 0");
-    } else if (bot.name === "Kiro") {
-      bot.el.dataset.trick = "fade";
-      this.later(260, () => {
-        if (bot.mode === "grabbed") return;
-        const [lo, hi] = this.reach;
-        bot.x = lo + Math.random() * Math.max(hi - lo, 0);
-        delete bot.el.dataset.trick;
-        this.drawBot(bot);
-        this.say(bot, "Boo.");
-      });
-    } else {
-      bot.el.dataset.trick = "grow";
-      this.say(bot, "Open.");
-      this.later(900, () => delete bot.el.dataset.trick);
-    }
-  }
-
   /** Lets go of whatever this agent was fixing. */
-  private drop(bot: Bot) {
-    const p = bot.target;
-    bot.target = null;
+  drop(bot: Bot) {
+    const p = bot.target ?? bot.prize;
+    bot.target = bot.prize = null;
     delete bot.el.dataset.hold;
     if (!p) return;
     if (p.state === "held") this.loosen(p, 0, -2);
     else if (p.state === "claimed") p.state = "loose";
   }
 
-  /** Knocks off any letter the agent is touching. */
-  private bump(bot: Bot) {
-    const S = this.botSize;
-    if (Math.hypot(bot.vx, bot.vy) < 4) return;
-    const cy = bot.y - S / 2;
-    for (const p of this.pieces) {
-      if (p.state !== "home") continue;
-      const gx = Math.max(Math.abs(bot.x - p.cx) - p.w / 2, 0);
-      const gy = Math.max(Math.abs(cy - p.cy) - p.h / 2, 0);
-      if (Math.hypot(gx, gy) > S * 0.4) continue;
-      this.knock(p, bot.vx * 0.8, bot.vy * 0.7 - 2);
-      bot.hits++;
-      if (bot.mode === "thrown") bot.vx *= 0.93;
-    }
+  /** A letter from the headline that nobody is using. */
+  reachable() {
+    const home = this.pieces.filter((p) => p.state === "home" && /\w/.test(p.char));
+    const near = home.filter(
+      (p) => p.cx > this.reach[0] && p.cx < Math.max(...this.reach),
+    );
+    return near[Math.floor(Math.random() * near.length)];
   }
 
-  private flyBot(bot: Bot, dt: number) {
-    const S = this.botSize;
-    const n = dt / STEP;
-    if (bot.lift > 0) {
-      bot.lift -= dt;
-      bot.vy += (-7 - bot.vy) * 0.12 * n;
-    } else bot.vy += 0.95 * n;
-    bot.x += bot.vx * n;
-    bot.y += bot.vy * n;
-    if (bot.x < S / 2 || bot.x > this.width - S / 2) {
-      bot.x = Math.max(S / 2, Math.min(this.width - S / 2, bot.x));
-      bot.vx *= -0.62;
+  take(bot: Bot, p: Piece) {
+    if (p.state !== "home") return;
+    p.state = "held";
+    p.el.classList.remove("land");
+    p.el.classList.add("off");
+    bot.prize = p;
+    bot.el.dataset.hold = "1";
+  }
+
+  returnPrize(bot: Bot) {
+    const p = bot.prize;
+    if (!p) return;
+    bot.prize = null;
+    delete bot.el.dataset.hold;
+    this.toss(p);
+  }
+
+  /** Sends a letter back to its place in the headline. */
+  private toss(p: Piece) {
+    this.flights.push({
+      piece: p,
+      x: p.x,
+      y: p.y,
+      a: p.a,
+      t: 0,
+      ms: 420 + Math.sqrt(Math.abs(p.y - p.cy)) * 14,
+      arc: Math.max(this.em * 0.5, 46),
+    });
+    p.state = "air";
+  }
+
+  /** One frame of walking. True on arrival. */
+  stepTo(bot: Bot, to: number, pace: number, dt: number) {
+    const speed =
+      Math.max(this.width * 0.26, 210) * pace * MINDS[bot.id].pace * (dt / 1000);
+    const d = to - bot.x;
+    if (Math.abs(d) > 1) bot.dir = d > 0 ? 1 : -1;
+    bot.roll +=
+      (Math.sign(d) * Math.min(Math.abs(d), speed)) / (this.botSize * 0.46);
+    bot.x = Math.abs(d) <= speed ? to : bot.x + Math.sign(d) * speed;
+    return Math.abs(d) <= speed;
+  }
+
+  /** A scene is over: back to the floor, somewhere with room to stand. */
+  release(bot: Bot) {
+    this.drop(bot);
+    delete bot.el.dataset.trick;
+    delete bot.el.dataset.walk;
+    bot.spin = 0;
+    const room = (x: number) =>
+      this.bots.every(
+        (b) => b === bot || Math.abs(b.station - x) > this.botSize * 1.1,
+      );
+    const [lo, hi] = this.reach;
+    let best = bot.station;
+    let gap = Infinity;
+    for (let i = 0; i <= 24; i++) {
+      const x = lo + ((hi - lo) * i) / 24;
+      if (Math.abs(x - bot.x) < gap && room(x)) {
+        best = x;
+        gap = Math.abs(x - bot.x);
+      }
     }
-    if (bot.y < S) {
-      bot.y = S;
-      bot.vy = Math.abs(bot.vy) * 0.4;
-    }
-    bot.spin += bot.vx * 0.011 * n;
-    bot.roll += (bot.vx * n) / (S * 0.46);
-    this.bump(bot);
-    if (bot.y < this.floor) return;
-    bot.y = this.floor;
-    const hard = bot.vy;
-    if (hard > 8) {
-      bot.vy = -hard * 0.4;
-      bot.vx *= 0.68;
-      bot.spin *= 0.4;
-      bot.el.dataset.trick = "squash";
-      this.later(340, () => {
-        if (bot.el.dataset.trick === "squash") delete bot.el.dataset.trick;
-      });
-      return;
-    }
-    if (bot.hits > 3) this.say(bot, `${bot.hits} letters!`);
-    else if (Math.abs(bot.vx) > 1.5 || bot.hits)
-      this.say(bot, LANDINGS[this.round++ % LANDINGS.length]!);
-    bot.vx = bot.vy = bot.spin = 0;
+    bot.station = best;
     bot.mode = "return";
-    delete bot.el.dataset.fly;
+    this.wake();
   }
 
   private onClick(e: MouseEvent) {
     const hit = e.target as HTMLElement;
-    if (hit.closest("a,button,input,textarea")) return;
+    if (hit.closest("a,button,input,textarea,[data-floor]")) return;
     const poked = hit.closest<HTMLElement>("[data-bot]");
     this.touched = true;
     if (poked) {
       const bot = this.bots.find((b) => b.el === poked);
-      if (bot && this.reduced) this.say(bot, `${bot.name}.`);
+      if (!bot) return;
+      if (this.life) this.life.poke(bot);
+      else this.say(bot, MINDS[bot.id].poked[0]!);
       return;
     }
     const box = this.root.getBoundingClientRect();
     const x = e.clientX - box.left;
     const y = e.clientY - box.top;
     const reach = Math.max(this.em * 1.05, 70);
+    let struck = false;
     for (const p of this.pieces) {
       const dx = p.x - x;
       const dy = p.y - y;
       const d = Math.hypot(dx, dy);
       if (d > reach) continue;
+      struck = true;
       const force = 6 + 14 * (1 - d / reach);
       const vx = (dx / (d || 1)) * force;
       const vy = (dy / (d || 1)) * force - 5;
@@ -623,9 +521,10 @@ export class Stage {
       else if (p.state === "loose" && p.body)
         this.matter.Body.setVelocity(p.body, { x: vx, y: vy });
     }
+    if (!struck && !this.reduced) this.life?.feed(x, y);
   }
 
-  private wake() {
+  wake() {
     if (this.frame || this.reduced) return;
     this.last = performance.now();
     this.frame = requestAnimationFrame((t) => this.tick(t));
@@ -650,11 +549,13 @@ export class Stage {
       if (p.y > this.height + 300 || p.y < -2500) this.rest(p);
       else this.drawPiece(p);
     }
+    this.life?.tick(dt);
     const waiting = this.pieces.filter((p) => p.state === "loose").length;
     for (const bot of this.bots) this.run(bot, dt, now, waiting);
     this.flights = this.flights.filter((f) => !this.fly(f, dt));
 
     const busy =
+      this.life !== null ||
       this.flights.length > 0 ||
       this.pieces.some((p) => p.state !== "home") ||
       this.bots.some((b) => b.mode !== "idle");
@@ -666,32 +567,30 @@ export class Stage {
   }
 
   private run(bot: Bot, dt: number, now: number, waiting: number) {
-    if (bot.mode === "grabbed" || bot.mode === "thrown") {
-      if (bot.mode === "thrown") this.flyBot(bot, dt);
+    if (bot.mode === "acting") {
+      const { prize } = bot;
+      if (prize) {
+        prize.x = bot.x;
+        prize.y = bot.y - this.botSize * 1.08 - prize.h / 2;
+        prize.a = Math.sin(now / 90) * 0.12;
+        this.drawPiece(prize);
+      }
       this.drawBot(bot);
       return;
     }
     const hurry = waiting > 8 ? 1.7 : 1;
     // Fixing things is urgent. A stroll is not.
     const pace = waiting || bot.target ? 1 : 0.42;
-    const speed =
-      Math.max(this.width * 0.26, 210) * pace * hurry * (dt / 1000);
     const S = this.botSize;
     const walk = (to: number) => {
-      const d = to - bot.x;
       bot.el.dataset.walk = "1";
-      if (Math.abs(d) > 1) bot.dir = d > 0 ? 1 : -1;
-      bot.roll += (Math.sign(d) * Math.min(Math.abs(d), speed)) / (S * 0.46);
-      if (Math.abs(d) <= speed) {
-        bot.x = to;
-        return true;
-      }
-      bot.x += Math.sign(d) * speed;
-      return false;
+      return this.stepTo(bot, to, pace * hurry, dt);
     };
     const edge = (x: number) =>
       Math.max(S / 2, Math.min(this.width - S / 2, x));
 
+    if (bot.mode === "return" && bot.y < this.floor)
+      bot.y = Math.min(this.floor, bot.y + dt * 0.9);
     if (bot.mode === "idle" || bot.mode === "return") {
       const next = this.pieces
         .filter(
@@ -753,17 +652,7 @@ export class Stage {
             ? bot.x
             : edge(p.cx - Math.sign(gap) * range * 0.8);
         if (walk(to)) {
-          const high = Math.max(this.em * 0.5, 46);
-          this.flights.push({
-            piece: p,
-            x: p.x,
-            y: p.y,
-            a: p.a,
-            t: 0,
-            ms: 420 + Math.sqrt(Math.abs(p.y - p.cy)) * 14,
-            arc: high,
-          });
-          p.state = "air";
+          this.toss(p);
           bot.target = null;
           bot.mode = "return";
           delete bot.el.dataset.hold;
@@ -778,7 +667,7 @@ export class Stage {
         }
       }
     } else if (bot.mode === "return") {
-      if (walk(bot.station)) bot.mode = "idle";
+      if (walk(bot.station) && bot.y >= this.floor) bot.mode = "idle";
     }
     if (bot.mode === "idle") {
       delete bot.el.dataset.walk;
@@ -805,7 +694,7 @@ export class Stage {
 
   /** With nothing to fix, someone goes for a walk. */
   private stroll() {
-    if (!this.visible || this.reduced || document.hidden) return;
+    if (this.life || !this.visible || this.reduced || document.hidden) return;
     if (this.pieces.some((p) => p.state !== "home")) return;
     const idle = this.bots.filter((b) => b.mode === "idle");
     const bot = idle[Math.floor(Math.random() * idle.length)];
@@ -832,7 +721,7 @@ export class Stage {
     this.later(1350, () => this.say(b, lines[1]));
   }
 
-  private say(bot: Bot, text: string) {
+  say(bot: Bot, text: string, ms = 1900) {
     const b = bot.bubble;
     b.textContent = text;
     b.style.setProperty("--shift", "0px");
@@ -841,7 +730,7 @@ export class Stage {
       Math.max(0, w - bot.x) - Math.max(0, bot.x + w - this.width);
     b.style.setProperty("--shift", `${shift}px`);
     b.dataset.on = "1";
-    this.later(1900, () => {
+    this.later(ms, () => {
       if (b.textContent === text) delete b.dataset.on;
     });
   }
