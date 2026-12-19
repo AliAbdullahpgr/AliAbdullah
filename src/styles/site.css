@@ -993,7 +993,7 @@ html:has(.site) {
   background: var(--hot);
   color: #fff;
 }
-.pt-stamp-spec {
+.site .pt-stamp-spec {
   border-color: var(--spec);
   color: var(--spec);
 }
