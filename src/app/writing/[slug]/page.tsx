@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Nav } from "~/app/_components/nav";
 import { Contact } from "~/app/_components/contact";
-import { Footer } from "~/app/_components/footer";
+import { CopyLink } from "~/app/_components/copy-link";
 import { Markdown } from "~/app/_components/markdown";
+import { Site } from "~/app/_components/site";
 import {
   getPublicArticleBySlug,
   getPublicArticles,
@@ -38,77 +38,37 @@ export default async function ArticlePage({
   if (!article) notFound();
 
   return (
-    <>
-      <Nav />
-
-      <section className="article-head">
-        <div className="wrap">
-          <div className="crumb">
-            <Link href="/writing">← Writing</Link>
-            <span className="sep">/</span>
-            <span>{article.category}</span>
-          </div>
+    <Site>
+      <main id="main">
+        <header className="article-head">
           <h1>{article.title}</h1>
           <p className="lede">{article.lede}</p>
-          <div className="article-meta">
-            <span>{article.date}</span>
-            <span className="sep">/</span>
-            <span>{article.readTime}</span>
-            <span className="sep">/</span>
-            <span className="accent">{article.category}</span>
-          </div>
+          <p className="article-facts">
+            {article.date.replaceAll(" · ", "-")}, {article.readTime},{" "}
+            {article.category}
+          </p>
+        </header>
+
+        {article.image && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img className="article-cover wrap" src={article.image} alt="" />
+        )}
+
+        <div className="prose article-body">
+          <Markdown>{article.content}</Markdown>
         </div>
-      </section>
 
-      {article.image && (
-        <section>
-          <div className="wrap">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={article.image}
-              alt={`${article.title} cover`}
-              style={{
-                width: "100%",
-                maxHeight: 480,
-                objectFit: "cover",
-                display: "block",
-              }}
-            />
+        <footer className="article-foot">
+          <p>Filed under {(article.tags as unknown as string[]).join(", ")}.</p>
+          <div className="actions">
+            <CopyLink />
+            <Link className="button button-quiet" href="/writing">
+              See all posts
+            </Link>
           </div>
-        </section>
-      )}
-
-      <section>
-        <div className="wrap article">
-          <Markdown>{article.content ?? ""}</Markdown>
-        </div>
-      </section>
-
-      <div className="wrap">
-        <div className="article-foot">
-          <div className="tags">
-            {(article.tags as unknown as string[]).map((t: string) => (
-              <span className="tag" key={t}>
-                {t}
-              </span>
-            ))}
-          </div>
-          <div className="share">
-            <Link href="#">Share ↗</Link>
-            <Link href="#">Copy link</Link>
-            <Link href="/writing">All posts →</Link>
-          </div>
-        </div>
-      </div>
-
-      <nav className="detail-nav" aria-label="Article pagination">
-        <Link className="prev" href="/writing">
-          <span className="dir">← All Posts</span>
-        </Link>
-      </nav>
-
+        </footer>
+      </main>
       <Contact />
-      <Footer />
-    </>
+    </Site>
   );
 }

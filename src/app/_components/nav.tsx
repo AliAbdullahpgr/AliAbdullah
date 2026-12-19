@@ -3,34 +3,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const LINKS = [
+  { href: "/projects", label: "Work" },
+  { href: "/writing", label: "Writing" },
+  { href: "/chat", label: "Chat" },
+];
+
 export function Nav() {
   const pathname = usePathname();
 
-  const linkClass = (href: string) => {
-    const isActive = pathname === href || pathname?.startsWith(href + "/");
-    return isActive ? "active" : "";
-  };
-
   return (
-    <nav className="nav">
-      <div className="nav-inner">
+    <header className="nav">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <nav className="wrap" aria-label="Main">
         <Link href="/" className="brand">
-          <span className="dot"></span>
-          <b>ali abdullah</b>
-          <span>&nbsp;/ swe</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <use href="#tile-star" />
+          </svg>
+          Ali Abdullah
         </Link>
-        <div className="nav-links">
-          <Link href="/projects" className={linkClass("/projects")}>
-            Work
-          </Link>
-          <Link href="/writing" className={linkClass("/writing")}>
-            Writing
-          </Link>
-          <Link href="/chat" className={linkClass("/chat")}>
-            Chat
-          </Link>
-        </div>
-      </div>
-    </nav>
+        <ul>
+          {LINKS.map(({ href, label }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={pathname.startsWith(href) ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
   );
 }

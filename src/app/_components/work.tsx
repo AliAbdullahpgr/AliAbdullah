@@ -1,97 +1,67 @@
 import Link from "next/link";
+import { Cartouche } from "./cartouche";
+import { getProjectArt } from "./project-art";
+import { ProjectMedia } from "./project-media";
 
-interface Project {
+interface WorkProject {
   slug: string;
-  label: string;
-  year: string;
-  category: string;
   title: string;
   desc: string;
-  tags: string[];
-  image?: string | null;
+  year: string;
+  stack: string[];
+  image: string | null;
+  liveUrl: string | null;
 }
 
-interface WorkProps {
-  projects?: Project[];
-}
+const PLATES = ["cobalt", "turquoise", "glaze"] as const;
 
-export function Work({ projects }: WorkProps) {
-  const defaultProjects: Project[] = [
-    {
-      slug: "raf-sp",
-      label: "screenshot — dashboard",
-      year: "2025",
-      category: "Government",
-      title: "RAF-SP",
-      desc: "Agriculture platform consolidating data from 15+ departments across South Punjab into one dashboard.",
-      tags: ["React", "Node", "MongoDB", "SQL"],
-    },
-    {
-      slug: "hisaabscore",
-      label: "screenshot — credit profile",
-      year: "2025",
-      category: "Fintech",
-      title: "HisaabScore",
-      desc: "AI-powered alternative credit scoring for the underbanked, built end-to-end on the MERN stack.",
-      tags: ["MERN", "Redux", "MUI v5"],
-    },
-    {
-      slug: "function-calling-agent",
-      label: "terminal — agent loop",
-      year: "2025",
-      category: "AI",
-      title: "Function-Calling Agent",
-      desc: "Python agent on Gemini with persistent memory, sandboxed code execution, and strict path validation.",
-      tags: ["Python", "Gemini", "Agents"],
-    },
-  ];
-
-  const displayProjects = projects ?? defaultProjects;
-
+export function Work({ projects }: { projects: WorkProject[] }) {
   return (
-    <section className="section" id="work">
-      <div className="wrap">
-        <div className="section-head">
-          <div className="section-label">Selected Work</div>
-          <div className="meta">
-            <Link href="/projects">All projects&nbsp;→</Link>
-          </div>
-        </div>
-        <div className="cards">
-          {displayProjects.map((p) => (
-            <Link className="card" href={`/projects/${p.slug}`} key={p.slug}>
-              {p.image ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  className="card-thumb"
-                  src={p.image}
-                  alt={p.label}
-                  style={{ objectFit: "cover", display: "block" }}
-                />
-              ) : (
-                <div className="card-thumb" data-label={p.label}></div>
-              )}
-              <div className="card-body">
-                <div className="card-meta">
-                  <span>
-                    {p.year} · {p.category}
-                  </span>
-                  <span className="arrow">↗</span>
-                </div>
-                <h3 className="card-title">{p.title}</h3>
-                <p className="card-desc">{p.desc}</p>
-                <div className="card-tags">
-                  {p.tags.map((t) => (
-                    <span className="tag" key={t}>
-                      {t}
-                    </span>
-                  ))}
+    <section id="work" aria-label="Projects">
+      {projects.map((project, index) => {
+        const art = getProjectArt(project.slug);
+        return (
+          <article
+            className={`plate plate-${PLATES[index % PLATES.length]}`}
+            key={project.slug}
+          >
+            <div className="wrap plate-grid">
+              <div className="plate-text">
+                {art && <Cartouche word={art.word} />}
+                <h2>{project.title}</h2>
+                <p>{project.desc}</p>
+                {art && <p className="gloss">{art.gloss}</p>}
+                <p className="plate-facts">
+                  {project.year}. Built with {project.stack.join(", ")}.
+                </p>
+                <div className="actions">
+                  <Link
+                    className="button"
+                    href={`/projects/${project.slug}`}
+                  >
+                    Read the write-up
+                  </Link>
+                  {project.liveUrl && (
+                    <a
+                      className="button button-quiet"
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open the app
+                    </a>
+                  )}
                 </div>
               </div>
-            </Link>
-          ))}
-        </div>
-      </div>
+              <ProjectMedia
+                slug={project.slug}
+                title={project.title}
+                image={project.image}
+              />
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }

@@ -34,7 +34,7 @@ export const getPublicProjectBySlug = async (slug: string) => {
 export const getPublicArticles = async () => {
   const results = await db.article.findMany({
     where: { published: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
   });
   return parseArrays(results, "article");
 };

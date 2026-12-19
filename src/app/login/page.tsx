@@ -4,8 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "~/server/better-auth/client";
-import { Nav } from "~/app/_components/nav";
-import { Footer } from "~/app/_components/footer";
+import { Site } from "~/app/_components/site";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -64,10 +63,9 @@ export default function LoginPage() {
   };
 
   return (
-    <>
-      <Nav />
-
+    <Site>
       <main
+        id="main"
         style={{
           minHeight: "calc(100vh - 120px)",
           display: "flex",
@@ -140,9 +138,9 @@ export default function LoginPage() {
                   fontFamily: "var(--mono)",
                   fontSize: "11px",
                   letterSpacing: "0.04em",
-                  color: "#ff8a8a",
-                  border: "1px solid rgba(255,138,138,0.25)",
-                  background: "rgba(255,138,138,0.06)",
+                  color: "#b3261e",
+                  border: "1px solid rgba(179,38,30,0.3)",
+                  background: "rgba(179,38,30,0.06)",
                   padding: "10px 12px",
                   marginBottom: "16px",
                 }}
@@ -189,7 +187,7 @@ export default function LoginPage() {
                 width: "100%",
                 padding: "11px 14px",
                 background: "var(--accent)",
-                color: "#0d1410",
+                color: "#fff",
                 border: 0,
                 fontFamily: "var(--mono)",
                 fontSize: "12px",
@@ -306,8 +304,6 @@ export default function LoginPage() {
           </div>
         </div>
       </main>
-
-      <Footer />
-    </>
+    </Site>
   );
 }

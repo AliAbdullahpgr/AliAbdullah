@@ -1,54 +1,53 @@
 import Link from "next/link";
+import { getPublicSiteConfigs } from "~/server/public-cms";
 
-interface ContactProps {
-  email?: string;
-  github?: string;
-  linkedin?: string;
-  location?: string;
-}
+const CONTACT_KEYS = [
+  "contact.email",
+  "contact.github",
+  "contact.linkedin",
+  "contact.location",
+  "footer.availability",
+];
 
-export function Contact({ email, github, linkedin, location }: ContactProps) {
+const isUrl = (value?: string) => value?.startsWith("http");
+
+/** The closing section of every public page. Reads its own links so no page can show stale ones. */
+export async function Contact() {
+  const configs = await getPublicSiteConfigs(CONTACT_KEYS);
+  const cfg = Object.fromEntries(configs.map((c) => [c.key, c.value]));
+  const email = cfg["contact.email"] ?? "aliabdullah3676@gmail.com";
+
   return (
-    <section className="contact" id="contact">
+    <footer className="contact" id="contact">
+      <div className="contact-tiles" aria-hidden="true" />
       <div className="wrap">
-        <div className="contact-pre">Contact</div>
-        <h2>
-          Want to talk
-          <br />
-          about{" "}
-          <Link href={`mailto:${email ?? "aliabdullah3676@gmail.com"}`}>
-            tech&nbsp;→
-          </Link>
-        </h2>
-        <div className="contact-meta">
-          <div>
-            <span>Email</span>
-            <Link href={`mailto:${email ?? "aliabdullah3676@gmail.com"}`}>
-              {email ?? "aliabdullah3676@gmail.com"}
-            </Link>
-          </div>
-          <div>
-            <span>GitHub</span>
-            <Link href={github ?? "#"}>
-              {github
-                ? github.replace(/^https?:\/\//, "")
-                : "github.com/aliabdullah"}
-            </Link>
-          </div>
-          <div>
-            <span>LinkedIn</span>
-            <Link href={linkedin ?? "#"}>
-              {linkedin
-                ? linkedin.replace(/^https?:\/\//, "")
-                : "linkedin.com/in/aliabdullah"}
-            </Link>
-          </div>
-          <div>
-            <span>Location</span>
-            {location ?? "Multan, Pakistan"}
-          </div>
+        <h2>Want to talk about tech?</h2>
+        <a className="contact-email" href={`mailto:${email}`}>
+          {email}
+        </a>
+        <div className="contact-foot">
+          <p>
+            {cfg["footer.availability"] ?? "Available for collaboration"}
+            <br />
+            {cfg["contact.location"] ?? "Multan, Pakistan"}
+          </p>
+          <ul>
+            {isUrl(cfg["contact.github"]) && (
+              <li>
+                <a href={cfg["contact.github"]}>GitHub</a>
+              </li>
+            )}
+            {isUrl(cfg["contact.linkedin"]) && (
+              <li>
+                <a href={cfg["contact.linkedin"]}>LinkedIn</a>
+              </li>
+            )}
+            <li>
+              <Link href="/chat">Ask the chat about my work</Link>
+            </li>
+          </ul>
         </div>
       </div>
-    </section>
+    </footer>
   );
 }

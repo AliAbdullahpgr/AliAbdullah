@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { Nav } from "~/app/_components/nav";
+import { Site } from "~/app/_components/site";
 import { ChatInterface } from "./_components/chat-interface";
 import { getPublicChatConfig } from "~/server/public-cms";
 import { TRPCReactProvider } from "~/trpc/react";
@@ -13,24 +13,19 @@ export default async function ChatPage() {
   const config = await getPublicChatConfig();
 
   return (
-    <>
-      <Nav />
-      <main className="chat-page">
-        <div className="chat-shell">
-          <div className="chat-head">
-            <div className="title">
-              <span className="dot"></span>
-              {config.pageTitle ?? "Ask Ali anything"}
-            </div>
-            <div className="sub">
-              <b>Model:</b> {config.modelName ?? "claude-3-5-sonnet"}
-            </div>
-          </div>
-          <TRPCReactProvider>
-            <ChatInterface />
-          </TRPCReactProvider>
-        </div>
+    <Site>
+      <main id="main" className="chat-page">
+        <header className="chat-head">
+          <h1>{config.pageTitle ?? "Ask Ali anything"}</h1>
+          <p>
+            Answers come from an AI model ({config.modelName}), not from Ali. It
+            can also draft a message to him.
+          </p>
+        </header>
+        <TRPCReactProvider>
+          <ChatInterface />
+        </TRPCReactProvider>
       </main>
-    </>
+    </Site>
   );
 }

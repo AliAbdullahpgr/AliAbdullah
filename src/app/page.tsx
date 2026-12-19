@@ -1,10 +1,10 @@
+import Link from "next/link";
 import { About } from "~/app/_components/about";
 import { Contact } from "~/app/_components/contact";
-import { Footer } from "~/app/_components/footer";
 import { Hero } from "~/app/_components/hero";
-import { Nav } from "~/app/_components/nav";
+import { PostList } from "~/app/_components/post-list";
+import { Site } from "~/app/_components/site";
 import { Work } from "~/app/_components/work";
-import { Writing } from "~/app/_components/writing";
 import {
   getPublicArticles,
   getPublicProjects,
@@ -22,11 +22,6 @@ const SITE_CONFIG_KEYS = [
   "about.bio2",
   "about.skills",
   "contact.email",
-  "contact.github",
-  "contact.linkedin",
-  "contact.location",
-  "footer.availability",
-  "footer.copyright",
 ];
 
 export default async function Home() {
@@ -38,49 +33,46 @@ export default async function Home() {
 
   const cfg = Object.fromEntries(configs.map((c) => [c.key, c.value]));
 
-  const homeProjects = projects.slice(0, 3).map((p) => ({
-    slug: p.slug,
-    label: p.label,
-    year: p.year,
-    category: p.category,
-    title: p.title,
-    desc: p.desc,
-    tags: p.stack as unknown as string[],
-    image: p.image,
-  }));
-
-  const homeArticles = articles.slice(0, 4).map((a) => ({
-    slug: a.slug,
-    date: a.date,
-    title: a.title,
-  }));
-
   return (
-    <>
-      <Nav />
-      <Hero
-        tagline={cfg["hero.tagline"]}
-        emphasis={cfg["hero.taglineEmphasis"]}
-      />
-      <About
-        name={cfg["about.name"]}
-        role={cfg["about.role"]}
-        location={cfg["about.location"]}
-        bio2={cfg["about.bio2"]}
-        skills={cfg["about.skills"]}
-      />
-      <Work projects={homeProjects} />
-      <Writing posts={homeArticles} />
-      <Contact
-        email={cfg["contact.email"]}
-        github={cfg["contact.github"]}
-        linkedin={cfg["contact.linkedin"]}
-        location={cfg["contact.location"]}
-      />
-      <Footer
-        availability={cfg["footer.availability"]}
-        copyright={cfg["footer.copyright"]}
-      />
-    </>
+    <Site>
+      <main id="main">
+        <Hero
+          name={cfg["about.name"] ?? "Ali Abdullah"}
+          role={cfg["about.role"] ?? "Software Engineer"}
+          location={cfg["about.location"] ?? "Multan, Pakistan"}
+          tagline={cfg["hero.tagline"] ?? "I build systems with design and"}
+          emphasis={cfg["hero.taglineEmphasis"] ?? "purpose."}
+          email={cfg["contact.email"] ?? "aliabdullah3676@gmail.com"}
+        />
+        <About
+          bio={
+            cfg["about.bio2"] ??
+            "I work across the full stack and care about clean interfaces, honest backend APIs, and AI-powered tools that solve real problems."
+          }
+          skills={
+            cfg["about.skills"] ??
+            "ts · react · next · node · mongo · python · docker"
+          }
+        />
+        <Work
+          projects={projects.slice(0, 3).map((p) => ({
+            ...p,
+            stack: p.stack as unknown as string[],
+          }))}
+        />
+        {articles.length > 0 && (
+          <section className="writing">
+            <div className="wrap">
+              <h2>Writing</h2>
+              <PostList posts={articles.slice(0, 4)} />
+              <Link className="button button-quiet" href="/writing">
+                See all {articles.length} posts
+              </Link>
+            </div>
+          </section>
+        )}
+      </main>
+      <Contact />
+    </Site>
   );
 }

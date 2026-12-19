@@ -12,7 +12,7 @@ interface Message {
 function ToolCard({ kind }: { kind: "message" | "meeting" }) {
   const isMeeting = kind === "meeting";
   const [value, setValue] = useState("");
-  const [status, setStatus] = useState<"awaiting input" | "sent → mail client" | "cancelled">("awaiting input");
+  const [status, setStatus] = useState<"draft" | "opened in your mail app" | "cancelled">("draft");
 
   const { data: configs } = api.siteConfig.getManyByKeys.useQuery({
     keys: ["contact.email"],
@@ -25,45 +25,45 @@ function ToolCard({ kind }: { kind: "message" | "meeting" }) {
     <div className="tool-card">
       <div className="tool-head">
         <span>
-          {isMeeting ? "◇ Tool — schedule_meeting" : "◇ Tool — send_message"}
+          {isMeeting ? "Schedule a call" : "Send a message"}
         </span>
         <span className="status">{status}</span>
       </div>
       <div className="tool-body">
         {isMeeting
-          ? "Pick a topic and I'll open a calendar invite draft addressed to Ali."
-          : "Write a short note. I'll deliver it to Ali's inbox."}
+          ? "Say what the call is about. This opens an email to Ali in your mail app."
+          : "Write a short note. This opens it as an email to Ali in your mail app."}
       </div>
       <textarea
         placeholder={
           isMeeting
             ? "What is the call about? (e.g. freelance React project, 30 min next week)"
-            : "Your message — keep it brief."
+            : "Your message"
         }
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        disabled={status !== "awaiting input"}
+        disabled={status !== "draft"}
       />
       <div className="tool-actions">
         <button
           type="button"
           className="tool-btn primary"
-          disabled={status !== "awaiting input"}
+          disabled={status !== "draft"}
           onClick={() => {
             const v = value.trim();
             if (!v) return;
             const subject = isMeeting ? "30-min call" : "Hello from your site";
             const url = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(v)}`;
             window.location.href = url;
-            setStatus("sent → mail client");
+            setStatus("opened in your mail app");
           }}
         >
-          {isMeeting ? "Open invite" : "Send"}
+          Open in mail app
         </button>
         <button
           type="button"
           className="tool-btn"
-          disabled={status !== "awaiting input"}
+          disabled={status !== "draft"}
           onClick={() => setStatus("cancelled")}
         >
           Cancel
@@ -113,7 +113,7 @@ export function ChatInterface() {
       setThinking(false);
       setMessages((prev) => [
         ...prev,
-        { role: "agent", text: "Sure — fill this in:" },
+        { role: "agent", text: "Sure, fill this in:" },
         { role: "agent", text: `__TOOL:${toolHint}__` },
       ]);
       return;
@@ -190,7 +190,7 @@ export function ChatInterface() {
             const updated = [...prev];
             updated[updated.length - 1] = {
               role: "agent",
-              text: "Sure — fill this in:",
+              text: "Sure, fill this in:",
             };
             return updated;
           });
@@ -243,7 +243,7 @@ export function ChatInterface() {
                 </div>
               )}
               {suggestionError && (
-                <p className="text-muted-foreground text-sm">Could not load suggestions.</p>
+                <p className="empty">Could not load suggestions.</p>
               )}
               {suggestions?.map((s) => (
                 <button
@@ -256,14 +256,10 @@ export function ChatInterface() {
                   }
                 >
                   <span>{s.question}</span>
-                  <span className={s.kind === "tool" ? "kind tool" : "kind"}>
-                    {s.kind}
-                  </span>
-                  <span className="arr">→</span>
-                </button>
+                                  </button>
               ))}
               {!suggestions?.length && !loadingSuggestions && !suggestionError && (
-                <p className="text-muted-foreground text-sm">
+                <p className="empty">
                   No suggestions configured.
                 </p>
               )}
@@ -289,7 +285,7 @@ export function ChatInterface() {
                     onClick={retry}
                     disabled={thinking}
                   >
-                    Try again ↻
+                    Try again
                   </button>
                 </div>
               </div>
@@ -344,12 +340,12 @@ export function ChatInterface() {
             }}
           />
           <button className="send" type="submit" disabled={thinking} style={thinking ? { cursor: "not-allowed", opacity: 0.5 } : undefined}>
-            Send →
+            Send
           </button>
         </form>
         <div className="composer-meta">
           <span>
-            <kbd>Enter</kbd> send · <kbd>⇧ Enter</kbd> newline
+            Enter sends, Shift + Enter starts a new line
           </span>
         </div>
       </div>
