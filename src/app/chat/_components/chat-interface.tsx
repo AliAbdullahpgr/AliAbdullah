@@ -55,6 +55,17 @@ function Letter({ tool, email }: { tool: Tool; email: string }) {
   );
 }
 
+/** Sets the first word apart, so a look can colour it like the tool's own status line. */
+function Lead({ text }: { text: string }) {
+  const [first = "", ...rest] = text.split(" ");
+  return (
+    <>
+      <b>{first}</b>
+      {rest.length > 0 && ` ${rest.join(" ")}`}
+    </>
+  );
+}
+
 function Who({ text }: { text: string }) {
   return text ? (
     <span className="said-who" aria-hidden="true">
@@ -278,7 +289,7 @@ export function ChatInterface({
               <span className="said-text">{m.text}</span>
               {m.took && skin.done && (
                 <span className="said-done" aria-hidden="true">
-                  {skin.done.replace("{s}", String(m.took))}
+                  <Lead text={skin.done.replace("{s}", String(m.took))} />
                 </span>
               )}
               {m.failed && (
@@ -335,7 +346,7 @@ export function ChatInterface({
         </button>
       </form>
       <p className="chat-foot" aria-hidden="true">
-        {skin.hint}
+        <Lead text={skin.hint} />
       </p>
     </div>
   );

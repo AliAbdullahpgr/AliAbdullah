@@ -2657,6 +2657,10 @@ html:has(.site) {
 .chat-banner p {
   display: grid;
 }
+.said-done b,
+.chat-foot b {
+  font-weight: inherit;
+}
 .said-done {
   display: block;
   margin-top: 6px;
