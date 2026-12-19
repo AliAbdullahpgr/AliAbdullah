@@ -943,17 +943,30 @@ html:has(.site) {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-height: 15em;
-  padding: 34px 20px 20px;
-  border: 3px solid var(--ink);
-  border-radius: 14px;
-  background: #fff;
+  height: clamp(340px, 29vw, 400px);
+  padding: 34px 22px 22px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--on-card);
 }
-.pass[data-now="true"] {
-  background: var(--sun);
+.pass-vieromind {
+  --card: #0b1226;
+  --on-card: #fff;
+}
+.pass-mnsuam {
+  --card: #e0f1e7;
+  --on-card: #00203f;
+}
+.pass-dev-weekends {
+  --card: #000;
+  --on-card: #fff;
+}
+.pass-coding-hawks {
+  --card: #f1e6f5;
+  --on-card: #4a1a5c;
 }
 .pass h3 {
-  font-size: clamp(22px, 2vw, 34px);
+  font-size: clamp(22px, 2vw, 30px);
   font-stretch: 88%;
 }
 .pass h3 a:hover {
@@ -964,12 +977,27 @@ html:has(.site) {
   margin-bottom: 6px;
   font-weight: 750;
 }
-.site .pass-when {
+.pass-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
   margin-top: auto;
-  padding-top: 14px;
+}
+.site .pass-when {
+  max-width: 5.6em;
   font-family: var(--brand), serif;
   font-style: italic;
   font-weight: 700;
+  line-height: 1.25;
+}
+/* The university emblem carries a verse, so marks are shown whole and clear of the text */
+.site .pass-foot img {
+  width: auto;
+  height: auto;
+  max-width: 58%;
+  max-height: clamp(130px, 12vw, 168px);
+  border-radius: 0;
 }
 
 /* The group chat */
@@ -2188,10 +2216,12 @@ html:has(.site) {
     top: 0;
     height: 42px;
   }
-  .pass,
-  .pass[data-now="true"] {
-    min-height: 0;
-    padding: 26px 18px 16px;
+  .pass {
+    height: auto;
+    padding: 28px 18px 18px;
+  }
+  .site .pass-foot img {
+    max-height: 96px;
   }
   .talkback {
     min-height: 480px;

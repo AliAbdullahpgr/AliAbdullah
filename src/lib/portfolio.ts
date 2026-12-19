@@ -237,36 +237,40 @@ export const SMALLER = [
 
 export const JOBS = [
   {
+    id: "vieromind",
     place: "VieroMind",
+    logo: { src: "/jobs/vieromind.webp", w: 383, h: 382 },
     role: "Founding Engineer",
     line: "Mental health platform. Full-time, remote.",
     when: "Oct 2025 to now",
     href: "https://vieromind.com",
-    now: true,
   },
   {
+    id: "mnsuam",
     place: "MNSUAM",
+    logo: { src: "/jobs/mnsuam.webp", w: 180, h: 180 },
     role: "Full-stack Developer",
     line: "Built RAF-SP, as a volunteer.",
     when: "Dec 2025 to May 2026",
-    href: undefined,
-    now: false,
+    href: "https://mnsuam.edu.pk",
   },
   {
+    id: "dev-weekends",
     place: "Dev Weekends",
+    logo: { src: "/jobs/dev-weekends.webp", w: 563, h: 485 },
     role: "Software Engineer Intern",
     line: "And its Summer Fellowship.",
     when: "Jun to Sep 2025",
-    href: undefined,
-    now: false,
+    href: "https://www.devweekends.com",
   },
   {
+    id: "coding-hawks",
     place: "Coding Hawks",
+    logo: { src: "/jobs/coding-hawks.webp", w: 133, h: 87 },
     role: "Speed Programming Lead",
     line: "University society.",
     when: "Oct 2025 to May 2026",
-    href: undefined,
-    now: false,
+    href: "https://codinghawks.vercel.app",
   },
 ];
 
