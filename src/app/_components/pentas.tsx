@@ -1,7 +1,6 @@
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { Bench, Kit } from "~/app/_stage/bench";
-import { Circuit } from "~/app/_stage/circuit";
 import { WORK } from "~/lib/portfolio";
 
 // Pentas has its own brand, so its section brings its own type.
@@ -36,7 +35,6 @@ export function Pentas() {
       <p className="pentas-line">{work.line}</p>
       <Bench />
       <Kit />
-      <Circuit />
     </section>
   );
 }
