@@ -3,7 +3,8 @@ import type { Beat, Exchange } from "./beats";
 import type { Bot, Stage } from "./engine";
 import { HISTORY, MINDS, TALKS } from "./minds";
 
-const STOP = Symbol("scene stopped");
+/** Rejects the waits of a scene that was stopped early. */
+const STOP = new Error("scene stopped");
 const MEMORY = "crew-feelings";
 
 interface Scene {
@@ -19,7 +20,7 @@ interface Task {
   /** Moves things on by dt. True when finished. */
   step: (dt: number) => boolean;
   done: () => void;
-  stop: (why: symbol) => void;
+  stop: (why: Error) => void;
 }
 
 const any = <T>(list: readonly T[]) =>

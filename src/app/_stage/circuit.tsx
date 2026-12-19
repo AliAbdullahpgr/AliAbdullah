@@ -16,7 +16,7 @@ export function Circuit() {
   const [step, setStep] = useState(0);
   const [answer, setAnswer] = useState<"" | "yes" | "no">("");
 
-  const [dataOnly, readOnly, askMe] = gates;
+  const [dataOnly = false, readOnly = false, askMe = false] = gates;
   const turned = armed && (!dataOnly || subtle);
   const blocked = turned && readOnly;
   const asking = turned && !blocked && askMe;

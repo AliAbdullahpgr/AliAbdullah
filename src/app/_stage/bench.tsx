@@ -38,7 +38,8 @@ type Item =
     }
   | { kind: "spec"; steps: SpecStep[]; elapsed: number; done: boolean };
 
-const STOP = Symbol("run replaced");
+/** Thrown to end a replay that a newer one has replaced. */
+const STOP = new Error("run replaced");
 
 function Brand({ name }: { name: keyof typeof BRANDS }) {
   return (
