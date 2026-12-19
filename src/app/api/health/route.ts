@@ -21,7 +21,7 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     checks: {
       db: { ok: dbOk, ...(dbError ? { error: dbError } : {}) },
-      gemini: { configured: Boolean(process.env.GEMINI_API_KEY) },
+      chat: { configured: Boolean(process.env.COMMANDCODE_API_KEY) },
     },
     responseTimeMs: Date.now() - startedAt,
   };

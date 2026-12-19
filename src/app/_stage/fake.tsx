@@ -12,10 +12,10 @@ export function Fake() {
   return (
     <div className="fake">
       <p role="status">
-        {!pick && "One of these packages isn't what it says. Hit the fake."}
+        {!pick && "One package is fake. Hit it."}
         {caught &&
-          "Got it. The real one is lodash. Install the typo and you run a stranger's code. Code Muhafiz checks for this."}
-        {pick && !caught && `No, ${pick} is spelled right. Look again.`}
+          "Got it. The real one is lodash. Code Muhafiz catches these."}
+        {pick && !caught && `No, ${pick} is real. Look again.`}
       </p>
       <div>
         {PACKAGES.map((name) => (

@@ -40,7 +40,7 @@ export const WORK: Work[] = [
   {
     slug: "pentas-ai",
     title: "Pentas AI",
-    line: "An AI agent that checks your website's security. A gateway outside the model decides what it can touch.",
+    line: "An AI agent that tests your site's security, behind a gateway it can't talk its way past.",
     context: "My final-year project.",
     body: [
       {
@@ -52,8 +52,8 @@ export const WORK: Work[] = [
         text: "The model never decides what is safe. Code outside it checks every tool call for ownership, scope, public addresses only and a call budget. Sensitive checks can wait for a person. Attack tools stay blocked, and every decision goes into a hash-chained log.",
       },
       {
-        heading: "In the picture",
-        text: "Pentas inspecting this portfolio on 8 December 2026. It scored 91. Access to the live app is by invitation.",
+        heading: "In the pictures",
+        text: "Pentas inspecting this portfolio on 8 December 2026, where it scored 91, and then refusing to attack it. Access to the live app is by invitation.",
       },
     ],
     stack: ["Next.js 16", "TypeScript", "AI SDK", "Neon Postgres", "Drizzle"],
@@ -64,6 +64,12 @@ export const WORK: Work[] = [
         "Pentas AI report: 91 out of 100, Platinum, with the gateway's decision for each check",
         1182,
         574,
+      ),
+      wide(
+        "pentas-refuses",
+        "Asked to run nmap and sqlmap, Pentas refuses: the policy gateway blocks both",
+        948,
+        300,
       ),
     ],
   },
@@ -232,8 +238,8 @@ export const SMALLER = [
 export const JOBS = [
   {
     place: "VieroMind",
-    role: "Software Engineer",
-    line: "Mental health platform with therapists, journaling and crisis support. Full-time, remote.",
+    role: "Founding Engineer",
+    line: "Mental health platform. Full-time, remote.",
     when: "Oct 2025 to now",
     href: "https://vieromind.com",
     now: true,
@@ -241,7 +247,7 @@ export const JOBS = [
   {
     place: "MNSUAM",
     role: "Full-stack Developer",
-    line: "Built RAF-SP for my university, as a volunteer.",
+    line: "Built RAF-SP, as a volunteer.",
     when: "Dec 2025 to May 2026",
     href: undefined,
     now: false,
@@ -249,7 +255,7 @@ export const JOBS = [
   {
     place: "Dev Weekends",
     role: "Software Engineer Intern",
-    line: "Plus the Summer Fellowship.",
+    line: "And its Summer Fellowship.",
     when: "Jun to Sep 2025",
     href: undefined,
     now: false,
@@ -257,7 +263,7 @@ export const JOBS = [
   {
     place: "Coding Hawks",
     role: "Speed Programming Lead",
-    line: "Led the team at my university society.",
+    line: "University society.",
     when: "Oct 2025 to May 2026",
     href: undefined,
     now: false,
@@ -271,12 +277,11 @@ export const YEARS: {
 }[] = [
   {
     year: "2023",
-    note: "Didn't clear MDCAT, so I tried my luck at CS. Went to a cybersecurity workshop. Didn't understand anything.",
+    note: "Didn't clear MDCAT, so I tried my luck at CS.",
     places: [],
   },
   {
     year: "2024",
-    note: "First websites. No AI involved.",
     places: [["3rd", "Ignite cybersecurity workshop"]],
   },
   {

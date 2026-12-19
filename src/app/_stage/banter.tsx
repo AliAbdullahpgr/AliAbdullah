@@ -165,7 +165,7 @@ export function Banter() {
             </li>
           ))}
         </ul>
-        <small>The agents I use. Scripted by this page, not by them.</small>
+        <small>Agents I use. The lines are scripted.</small>
       </div>
       <div ref={box} className="talkback">
         <div role="log" className="lines">

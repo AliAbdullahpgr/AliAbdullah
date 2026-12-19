@@ -1,37 +1,23 @@
 import Link from "next/link";
 import { Circuit } from "~/app/_stage/circuit";
-import { Hang } from "~/app/_stage/hang";
+import { Replay } from "~/app/_stage/replay";
 import { WORK } from "~/lib/portfolio";
 
-/** The main project, with the idea behind it to play with underneath. */
+/** The main project: a real run to replay, then the idea behind it to play with. */
 export function Pentas() {
   const work = WORK.find((w) => w.slug === "pentas-ai")!;
-  const shot = work.shots[0]!;
   return (
-    <section className="pentas" aria-labelledby="pentas">
+    <section className="pentas" id="pentas" aria-labelledby="pentas-title">
       <div className="pentas-top">
         <div>
-          <p className="note">{work.context}</p>
-          <h2 id="pentas">
-            Pentas <em>AI</em>
-          </h2>
-          <p>{work.line}</p>
+          <p className="note">My main project</p>
+          <h2 id="pentas-title">Pentas AI</h2>
+          <p className="pentas-line">{work.line}</p>
           <Link className="go" href="/projects/pentas-ai">
-            How it works
+            See Pentas
           </Link>
         </div>
-        <Hang strap={90}>
-          <Link href="/projects/pentas-ai" tabIndex={-1} aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={shot.src}
-              alt=""
-              width={shot.w}
-              height={shot.h}
-              draggable={false}
-            />
-          </Link>
-        </Hang>
+        <Replay />
       </div>
       <Circuit />
     </section>

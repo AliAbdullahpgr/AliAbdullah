@@ -5,9 +5,9 @@ import { LINKS, POSTS } from "~/lib/portfolio";
 export function PostRow() {
   return (
     <ul className="posts">
-      {POSTS.map((p, i) => (
+      {POSTS.map((p) => (
         <li key={p.href}>
-          <Hang strap={[70, 131, 40][i]}>
+          <Hang strap={56}>
             <a href={p.href} target="_blank" rel="noopener noreferrer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -50,28 +50,18 @@ export function ArticleList({
   );
 }
 
-export function Posts({
-  articles,
-}: {
-  articles: { slug: string; title: string; date: string; lede: string }[];
-}) {
+export function Posts() {
   return (
     <section className="insta" aria-labelledby="insta">
-      <div className="insta-head">
-        <h2 id="insta">AI security, agents, dev life</h2>
+      <div className="section-head">
+        <h2 id="insta">
+          On <em>Instagram</em>
+        </h2>
         <a href={LINKS.instagram} target="_blank" rel="noopener noreferrer">
-          @ali.breaks.ai on Instagram
+          @ali.breaks.ai
         </a>
       </div>
       <PostRow />
-      {articles.length > 0 && (
-        <>
-          <ArticleList articles={articles} />
-          <Link className="go" href="/writing">
-            All writing
-          </Link>
-        </>
-      )}
     </section>
   );
 }

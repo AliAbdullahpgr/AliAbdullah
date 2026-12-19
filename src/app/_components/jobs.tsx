@@ -1,22 +1,19 @@
 import { Hang } from "~/app/_stage/hang";
 import { JOBS } from "~/lib/portfolio";
 
-const STRAPS = [70, 121, 50, 101];
-
 /** Every job comes with a lanyard, so each one here is an access pass. */
-export function Jobs({ bio }: { bio?: string }) {
+export function Jobs() {
   return (
     <section className="jobs" aria-labelledby="jobs">
-      <div className="jobs-head">
+      <div className="section-head">
         <h2 id="jobs">
           Where I&apos;ve <em>worked</em>
         </h2>
-        {bio && <p>{bio}</p>}
       </div>
       <ul>
-        {JOBS.map((job, i) => (
+        {JOBS.map((job) => (
           <li key={job.place}>
-            <Hang strap={STRAPS[i]}>
+            <Hang strap={56}>
               <div className="pass" data-now={job.now}>
                 <h3>
                   {job.href ? (

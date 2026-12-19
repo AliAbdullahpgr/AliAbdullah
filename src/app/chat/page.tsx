@@ -23,8 +23,7 @@ export default async function ChatPage() {
       <div className="talk">
         <Smash className="smash-talk" lines={words} agents={["claude"]}>
           <p className="talk-who">
-            It&apos;s an AI ({config.modelName}), not me. It can get things
-            wrong.
+            It&apos;s an AI, not me. It can get things wrong.
           </p>
         </Smash>
         <TRPCReactProvider>

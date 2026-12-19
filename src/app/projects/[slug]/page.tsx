@@ -83,6 +83,9 @@ export default async function ProjectPage({ params }: Params) {
   if (!project) notFound();
   const all = await order();
   const next = all[(all.findIndex((p) => p.slug === slug) + 1) % all.length]!;
+  const tall =
+    project.shots.length > 1 &&
+    project.shots.every((s) => (s.h ?? 0) > (s.w ?? 0));
   const words = project.title.split(" ");
   const longest = Math.max(...words.map((w) => w.length), 1);
 
@@ -120,8 +123,8 @@ export default async function ProjectPage({ params }: Params) {
             )}
           </div>
         </div>
-        {project.shots.length > 0 && (
-          <Hang strap={50} className={project.shots.length > 1 ? "two" : ""}>
+        {tall ? (
+          <Hang strap={50} className="two">
             {project.shots.map((s) => (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
@@ -134,6 +137,21 @@ export default async function ProjectPage({ params }: Params) {
               />
             ))}
           </Hang>
+        ) : (
+          <div className="project-shots">
+            {project.shots.map((s) => (
+              <Hang strap={50} key={s.src}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={s.src}
+                  alt={s.alt}
+                  width={s.w}
+                  height={s.h}
+                  draggable={false}
+                />
+              </Hang>
+            ))}
+          </div>
         )}
         <div className="project-body">
           {project.context && <p className="note">{project.context}</p>}

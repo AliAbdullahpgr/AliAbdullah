@@ -1,0 +1,102 @@
+import "server-only";
+
+const ENDPOINT = "https://api.commandcode.ai/provider/v1/chat/completions";
+const MODEL = "deepseek/deepseek-v4.1-flash";
+/** The same model on quicker servers, for when the first request fails. */
+const RETRY_MODEL = "deepseek/deepseek-v4.1-flash-fast";
+const TIMEOUT_MS = 45_000;
+
+export interface ModelMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+export interface ModelTool {
+  name: string;
+  description: string;
+}
+
+type ModelEvent = { text: string } | { tool: string };
+
+interface Chunk {
+  choices?: {
+    delta?: {
+      content?: string | null;
+      tool_calls?: { function?: { name?: string } }[];
+    };
+  }[];
+}
+
+async function* streamOnce(
+  model: string,
+  messages: ModelMessage[],
+  tools: ModelTool[],
+): AsyncGenerator<ModelEvent> {
+  const response = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${process.env.COMMANDCODE_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      stream: true,
+      reasoning_effort: "low",
+      temperature: 0.4,
+      // Covers the model's thinking as well as the short answer.
+      max_tokens: 2000,
+      tools: tools.map(({ name, description }) => ({
+        type: "function",
+        function: {
+          name,
+          description,
+          parameters: { type: "object", properties: {} },
+        },
+      })),
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok || !response.body) {
+    const detail = (await response.text()).slice(0, 300);
+    throw new Error(`Command Code API ${response.status}: ${detail}`);
+  }
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    buffer += value;
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      const data = line.replace(/^data:\s*/, "").trim();
+      if (!line.startsWith("data:") || !data) continue;
+      if (data === "[DONE]") return;
+      const delta = (JSON.parse(data) as Chunk).choices?.[0]?.delta;
+      if (delta?.content) yield { text: delta.content };
+      for (const call of delta?.tool_calls ?? [])
+        if (call.function?.name) yield { tool: call.function.name };
+    }
+  }
+}
+
+/** Streams an answer. A second model takes over only if nothing has been sent yet. */
+export async function* streamChat(
+  messages: ModelMessage[],
+  tools: ModelTool[],
+): AsyncGenerator<ModelEvent> {
+  let started = false;
+  try {
+    for await (const event of streamOnce(MODEL, messages, tools)) {
+      started = true;
+      yield event;
+    }
+    if (started) return;
+  } catch (error) {
+    if (started) throw error;
+    console.warn(`Chat request failed, retrying on ${RETRY_MODEL}`, error);
+  }
+  yield* streamOnce(RETRY_MODEL, messages, tools);
+}

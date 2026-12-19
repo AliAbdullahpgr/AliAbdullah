@@ -126,7 +126,7 @@ test("env.js declares all backend env vars used by the app", async () => {
     "BETTER_AUTH_GITHUB_CLIENT_SECRET",
     "UPSTASH_REDIS_REST_URL",
     "UPSTASH_REDIS_REST_TOKEN",
-    "GEMINI_API_KEY",
+    "COMMANDCODE_API_KEY",
   ]) {
     assert.match(env, new RegExp(`${key}:`), `env schema missing ${key}`);
     assert.match(
@@ -145,7 +145,6 @@ test("package.json declares the expected scripts and engines", async () => {
   assert.equal(pkg.scripts.build, "next build");
   assert.equal(pkg.scripts.start, "next start");
   assert.match(pkg.scripts.typecheck, /tsc/);
-  assert.ok(pkg.dependencies["@google/generative-ai"], "Gemini SDK should be a dependency");
   assert.ok(pkg.dependencies["@prisma/client"]);
   assert.ok(pkg.dependencies["better-auth"]);
 });

@@ -182,7 +182,7 @@ export function Circuit() {
           <RotateCcw size={17} aria-hidden="true" /> Run
         </button>
       </div>
-      <small>Scripted. It shows the idea behind Pentas, not Pentas itself.</small>
+      <small>A simulation of why Pentas needs a gateway.</small>
     </div>
   );
 }

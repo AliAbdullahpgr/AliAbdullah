@@ -204,6 +204,7 @@ export function ChatInterface({ email }: { email?: string }) {
           aria-label="Your question"
           placeholder="Ask something"
           rows={1}
+          maxLength={600}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {

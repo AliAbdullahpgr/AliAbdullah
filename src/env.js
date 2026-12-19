@@ -33,7 +33,7 @@ export const env = createEnv({
     TURSO_AUTH_TOKEN: isProduction
       ? z.string().min(1)
       : z.string().min(1).optional(),
-    GEMINI_API_KEY: isProduction
+    COMMANDCODE_API_KEY: isProduction
       ? z.string().min(1)
       : z.string().min(1).optional(),
     UPLOADTHING_TOKEN: isProduction
@@ -70,7 +70,7 @@ export const env = createEnv({
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
     DATABASE_URL: process.env.DATABASE_URL,
     TURSO_AUTH_TOKEN: process.env.TURSO_AUTH_TOKEN,
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+    COMMANDCODE_API_KEY: process.env.COMMANDCODE_API_KEY,
     UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN,
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     NODE_ENV: process.env.NODE_ENV,
