@@ -66,11 +66,11 @@ export function WorkWall() {
       <h2 id="work" className="sr-only">
         Work
       </h2>
-      <Hung slug="code-muhafiz" strap={110} className="hung-full" />
+      <Hung slug="code-muhafiz" strap={70} className="hung-left" />
+      <Hung slug="bas-click-karo" strap={141} className="hung-right" />
       <Fake />
       <Hung slug="maslasolve" strap={61} className="hung-phones" />
       <Hung slug="nsct-prompt-practice" strap={160} className="hung-side" />
-      <Hung slug="bas-click-karo" strap={91} className="hung-full" />
       <Hung slug="spherex-drift" strap={70} className="hung-left" />
       <Hung slug="skillweave" strap={181} className="hung-right" />
       <article className="typed">

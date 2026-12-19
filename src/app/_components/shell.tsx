@@ -1,4 +1,5 @@
 import "~/styles/site.css";
+import { Playfair_Display } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Nav } from "./nav";
@@ -17,6 +18,14 @@ const text = localFont({
   variable: "--text",
 });
 
+/** The face of @ali.breaks.ai, for accents. */
+const brand = Playfair_Display({
+  subsets: ["latin"],
+  style: "italic",
+  weight: ["700", "900"],
+  variable: "--brand",
+});
+
 /** Every public page. The dashboard keeps its own look from globals.css. */
 export function Shell({
   children,
@@ -26,7 +35,7 @@ export function Shell({
   agents?: AgentId[];
 }) {
   return (
-    <div className={`site ${block.variable} ${text.variable}`}>
+    <div className={`site ${block.variable} ${text.variable} ${brand.variable}`}>
       <Nav />
       <main id="main" tabIndex={-1}>
         {children}

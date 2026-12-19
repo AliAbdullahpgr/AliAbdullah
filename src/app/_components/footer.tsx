@@ -1,5 +1,6 @@
 import { getPublicSiteConfigs } from "~/server/public-cms";
 import { LINKS } from "~/lib/portfolio";
+import { Nap } from "./nap";
 import { Smash } from "~/app/_stage/smash";
 import type { AgentId } from "~/app/_stage/agents";
 
@@ -29,10 +30,12 @@ export async function Footer({
       <Smash
         as="h2"
         className="smash-contact"
-        lines={["Argue", "with me."]}
+        lines={["Let’s", "talk."]}
+        accent={1}
         agents={agents}
         floor={<span>{cfg["contact.location"] ?? "Multan, Pakistan"}</span>}
       >
+        <Nap />
         <div className="contact-ways">
           {email && (
             <a className="mail" href={`mailto:${email}`}>

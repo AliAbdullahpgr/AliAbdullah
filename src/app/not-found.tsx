@@ -10,7 +10,7 @@ export default function NotFound() {
       <Smash
         className="smash-hero smash-404"
         lines={["Already", "broken."]}
-        agents={["plain", "codex", "kiro"]}
+        agents={["claude", "codex", "kiro"]}
         loose={3}
       >
         <div className="hero-who">

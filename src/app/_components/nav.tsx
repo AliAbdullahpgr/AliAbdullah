@@ -18,6 +18,7 @@ export function Nav() {
       </a>
       <Link href="/" className="top-name">
         Ali <span>Abdullah</span>
+        <em>ali.breaks.ai</em>
       </Link>
       <nav aria-label="Main">
         {ITEMS.map(([href, label]) => (

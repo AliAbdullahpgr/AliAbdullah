@@ -14,7 +14,7 @@ export default function LoginPage() {
         <Smash
           className="smash-talk"
           lines={["Only", "Ali."]}
-          agents={["plain"]}
+          agents={["kiro"]}
         />
         <LoginForm />
       </div>

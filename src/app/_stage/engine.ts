@@ -25,6 +25,9 @@ interface Bot {
   x: number;
   y: number;
   station: number;
+  dir: 1 | -1;
+  /** How far the mark has rolled, in radians. */
+  roll: number;
   mode: "idle" | "fetch" | "hop" | "lift" | "carry" | "return";
   t: number;
   target: Piece | null;
@@ -66,6 +69,7 @@ export class Stage {
   private floor = 0;
   private em = 0;
   private botSize = 0;
+  private reach: [number, number] = [0, 0];
   private frame = 0;
   private last = 0;
   private carry = 0;
@@ -96,6 +100,7 @@ export class Stage {
       if (this.visible) this.wake();
     });
     seen.observe(root);
+    const strolling = window.setInterval(() => this.stroll(), 2400);
     const move = (e: PointerEvent) => this.onMove(e);
     const click = (e: MouseEvent) => this.onClick(e);
     const leave = () => (this.pointer = null);
@@ -104,6 +109,7 @@ export class Stage {
     root.addEventListener("click", click);
     this.cleanup.push(
       () => resize.disconnect(),
+      () => clearInterval(strolling),
       () => seen.disconnect(),
       () => root.removeEventListener("pointermove", move),
       () => root.removeEventListener("pointerleave", leave),
@@ -169,7 +175,7 @@ export class Stage {
         const r = el.getBoundingClientRect();
         const style = getComputedStyle(el);
         this.em = parseFloat(style.fontSize);
-        ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
         const m = ctx.measureText(el.textContent ?? "");
         const full = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
         const base =
@@ -234,6 +240,7 @@ export class Stage {
     Composite.add(engine.world, walls);
     this.engine = engine;
 
+    const keep = root.querySelector("[data-keep]")?.getBoundingClientRect();
     const els = [...root.querySelectorAll<HTMLElement>("[data-bot]")];
     this.bots = els.map((el, i) => {
       this.botSize = el.offsetWidth;
@@ -243,7 +250,9 @@ export class Stage {
             person.getBoundingClientRect().left - box.left + this.botSize,
           )
         : W;
-      const span = Math.min(free, W) - this.botSize * 1.6;
+      const end = keep ? keep.left - box.left : W;
+      const span = Math.min(free, end) - this.botSize * 1.6;
+      this.reach = [this.botSize * 0.7, this.botSize * 0.7 + span];
       const station =
         this.botSize * 0.9 + (span * (i + 0.35)) / Math.max(els.length, 1);
       const bot: Bot = {
@@ -253,6 +262,8 @@ export class Stage {
         x: station,
         y: this.floor,
         station,
+        dir: i % 2 ? -1 : 1,
+        roll: 0,
         mode: "idle",
         t: 0,
         target: null,
@@ -417,10 +428,16 @@ export class Stage {
 
   private run(bot: Bot, dt: number, now: number, waiting: number) {
     const hurry = waiting > 8 ? 1.7 : 1;
-    const speed = Math.max(this.width * 0.26, 210) * hurry * (dt / 1000);
+    // Fixing things is urgent. A stroll is not.
+    const pace = waiting || bot.target ? 1 : 0.42;
+    const speed =
+      Math.max(this.width * 0.26, 210) * pace * hurry * (dt / 1000);
+    const S = this.botSize;
     const walk = (to: number) => {
       const d = to - bot.x;
       bot.el.dataset.walk = "1";
+      if (Math.abs(d) > 1) bot.dir = d > 0 ? 1 : -1;
+      bot.roll += (Math.sign(d) * Math.min(Math.abs(d), speed)) / (S * 0.46);
       if (Math.abs(d) <= speed) {
         bot.x = to;
         return true;
@@ -428,7 +445,6 @@ export class Stage {
       bot.x += Math.sign(d) * speed;
       return false;
     };
-    const S = this.botSize;
     const edge = (x: number) =>
       Math.max(S / 2, Math.min(this.width - S / 2, x));
 
@@ -520,7 +536,10 @@ export class Stage {
     } else if (bot.mode === "return") {
       if (walk(bot.station)) bot.mode = "idle";
     }
-    if (bot.mode === "idle") delete bot.el.dataset.walk;
+    if (bot.mode === "idle") {
+      delete bot.el.dataset.walk;
+      bot.roll = Math.round(bot.roll / (Math.PI * 2)) * Math.PI * 2;
+    }
     this.drawBot(bot);
   }
 
@@ -538,6 +557,27 @@ export class Stage {
     p.el.classList.add("land");
     this.later(420, () => p.el.classList.remove("land"));
     return true;
+  }
+
+  /** With nothing to fix, someone goes for a walk. */
+  private stroll() {
+    if (!this.visible || this.reduced || document.hidden) return;
+    if (this.pieces.some((p) => p.state !== "home")) return;
+    const idle = this.bots.filter((b) => b.mode === "idle");
+    const bot = idle[Math.floor(Math.random() * idle.length)];
+    if (!bot) return;
+    const [lo, hi] = this.reach;
+    for (let i = 0; i < 8; i++) {
+      const to = lo + Math.random() * Math.max(hi - lo, 0);
+      const free = this.bots.every(
+        (b) => b === bot || Math.abs(b.station - to) > this.botSize * 1.15,
+      );
+      if (!free || Math.abs(to - bot.x) < this.botSize) continue;
+      bot.station = to;
+      bot.mode = "return";
+      this.wake();
+      return;
+    }
   }
 
   private argue() {
@@ -568,5 +608,7 @@ export class Stage {
 
   private drawBot(bot: Bot) {
     bot.el.style.transform = `translate(${(bot.x - this.botSize / 2).toFixed(1)}px,${bot.y.toFixed(1)}px) translateY(-100%)`;
+    bot.el.style.setProperty("--dir", `${bot.dir}`);
+    bot.el.style.setProperty("--roll", `${bot.roll.toFixed(3)}rad`);
   }
 }

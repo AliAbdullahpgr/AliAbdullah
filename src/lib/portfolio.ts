@@ -38,6 +38,36 @@ const repo = (name: string) => `${LINKS.github}/${name}`;
 
 export const WORK: Work[] = [
   {
+    slug: "pentas-ai",
+    title: "Pentas AI",
+    line: "An AI agent that checks your website's security. A gateway outside the model decides what it can touch.",
+    context: "My final-year project.",
+    body: [
+      {
+        heading: "What it does",
+        text: "You prove you own a site. The agent plans the checks and runs them: security headers, TLS, cookies, email records and files that shouldn't be public. You get a score out of 100, evidence for each finding, the exact fix, and a PDF report.",
+      },
+      {
+        heading: "The gateway",
+        text: "The model never decides what is safe. Code outside it checks every tool call for ownership, scope, public addresses only and a call budget. Sensitive checks can wait for a person. Attack tools stay blocked, and every decision goes into a hash-chained log.",
+      },
+      {
+        heading: "In the picture",
+        text: "Pentas inspecting this portfolio on 8 December 2026. It scored 91. Access to the live app is by invitation.",
+      },
+    ],
+    stack: ["Next.js 16", "TypeScript", "AI SDK", "Neon Postgres", "Drizzle"],
+    live: "https://pentas-sooty.vercel.app",
+    shots: [
+      wide(
+        "pentas-ai",
+        "Pentas AI report: 91 out of 100, Platinum, with the gateway's decision for each check",
+        1182,
+        574,
+      ),
+    ],
+  },
+  {
     slug: "code-muhafiz",
     title: "Code Muhafiz",
     line: "Finds poisoned packages in a project before you ship them.",
@@ -146,7 +176,7 @@ export const WORK: Work[] = [
     body: [
       {
         heading: "Things to click",
-        text: "The rickshaw, the chai, the uncle (he escalates), the wedding tent, the electricity pole, the cat. Touch the pole and you get five seconds of load shedding. The cat answers every message with a meow.",
+        text: "The rickshaw, the chai, the uncle (he escalates), the wedding tent, the electricity pole. Touch the pole and you get five seconds of load shedding.",
       },
     ],
     stack: ["Next.js", "TypeScript"],
@@ -199,26 +229,58 @@ export const SMALLER = [
   { name: "Focus Forest", what: "A Pomodoro timer that grows a tree.", repo: "Pomodoro-Timer" },
 ].map((p) => ({ ...p, href: repo(p.repo) }));
 
-export const YEARS = [
+export const JOBS = [
+  {
+    place: "VieroMind",
+    role: "Software Engineer",
+    line: "Mental health platform with therapists, journaling and crisis support. Full-time, remote.",
+    when: "Oct 2025 to now",
+    href: "https://vieromind.com",
+    now: true,
+  },
+  {
+    place: "MNSUAM",
+    role: "Full-stack Developer",
+    line: "Built RAF-SP for my university, as a volunteer.",
+    when: "Dec 2025 to May 2026",
+    href: undefined,
+    now: false,
+  },
+  {
+    place: "Dev Weekends",
+    role: "Software Engineer Intern",
+    line: "Plus the Summer Fellowship.",
+    when: "Jun to Sep 2025",
+    href: undefined,
+    now: false,
+  },
+  {
+    place: "Coding Hawks",
+    role: "Speed Programming Lead",
+    line: "Led the team at my university society.",
+    when: "Oct 2025 to May 2026",
+    href: undefined,
+    now: false,
+  },
+];
+
+export const YEARS: {
+  year: string;
+  note?: string;
+  places: [string, string][];
+}[] = [
   {
     year: "2023",
-    notes: [
-      "Didn't clear MDCAT, so I tried my luck at CS. Started at MNSUAM in Multan.",
-      "Went to my first Ignite cybersecurity workshop. Didn't understand anything.",
-    ],
+    note: "Didn't clear MDCAT, so I tried my luck at CS. Went to a cybersecurity workshop. Didn't understand anything.",
     places: [],
   },
   {
     year: "2024",
-    notes: ["First websites, no AI involved. 200 DSA problems."],
+    note: "First websites. No AI involved.",
     places: [["3rd", "Ignite cybersecurity workshop"]],
   },
   {
     year: "2025",
-    notes: [
-      "Interned at Dev Weekends, then joined VieroMind as a software engineer.",
-      "Led the speed programming team at Coding Hawks Society until May 2026.",
-    ],
     places: [
       ["1st", "Pakathon"],
       ["1st", "Technology Voice"],
@@ -226,15 +288,15 @@ export const YEARS = [
   },
   {
     year: "2026",
-    notes: ["Mentored a team to 5th at ICPC online. Showed SehatScan at Ventures Park."],
     places: [
-      ["1st", "Digital Pakistan / Ignite Cybersecurity Hackathon Workshop"],
-      ["2nd", "Nationwide, DPCH online qualifier, with team Sohan Halwa"],
+      ["1st", "Digital Pakistan / Ignite cybersecurity workshop"],
+      ["2nd", "DPCH online qualifier, nationwide, with Sohan Halwa"],
       ["2nd", "Hacktoberfest Hack Day Multan"],
-      ["2nd", "GDG Chai & Code, with Bas Click Karo"],
+      ["2nd", "GDG Chai & Code"],
+      ["5th", "ICPC online, as a mentor"],
     ],
   },
-] as const;
+];
 
 export const POSTS = [
   {

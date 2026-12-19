@@ -3,11 +3,14 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Stage } from "./engine";
 import { AGENTS, type AgentId } from "./agents";
+import { Sprite } from "./sprite";
 
 interface SmashProps {
   as?: "h1" | "h2";
   lines: string[];
   agents: readonly AgentId[];
+  /** Index of the line set in the brand italic. */
+  accent?: number;
   className?: string;
   /** Index of a letter that falls off by itself, to show what the page does. */
   loose?: number;
@@ -21,6 +24,7 @@ export function Smash({
   as: Tag = "h1",
   lines,
   agents,
+  accent,
   className = "",
   loose,
   longest,
@@ -72,8 +76,11 @@ export function Smash({
       <Tag className="smash-text">
         <span className="sr-only">{text}</span>
         <span aria-hidden="true">
-          {lines.map((line) => (
-            <span className="smash-line" key={line}>
+          {lines.map((line, n) => (
+            <span
+              className={n === accent ? "smash-line brand" : "smash-line"}
+              key={line}
+            >
               {line.split(" ").map((word, w) => (
                 <span className="smash-word" key={w}>
                   {[...word].map((char, c) => (
@@ -90,16 +97,9 @@ export function Smash({
       {children}
       <div aria-hidden="true">
         {agents.map((id) => (
-          <div className="bot" data-bot={AGENTS[id].name} key={id}>
+          <div className="bot" data-bot={AGENTS[id]} key={id}>
             <span className="bot-bubble" data-bubble="" />
-            <span className="bot-body">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={AGENTS[id].logo} alt="" width={34} height={34} />
-            </span>
-            <span className="bot-legs">
-              <i />
-              <i />
-            </span>
+            <Sprite id={id} />
           </div>
         ))}
       </div>

@@ -5,6 +5,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import("next").NextConfig} */
 const config = {
+  devIndicators: false,
   output: "standalone",
   outputFileTracingRoot: __dirname,
   serverExternalPackages: ["@libsql/client", "@prisma/adapter-libsql"],
