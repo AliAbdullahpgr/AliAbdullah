@@ -1,1 +1,245 @@
-/* The chat as opencode. Every rule starts with .chat[data-skin="opencode"]. */
+/* OpenCode: monochrome full-screen TUI. Boxed panels, grey borders, coloured left bars mark each turn. */
+.chat[data-skin="opencode"] {
+  --oc-bg: #0c0c0c;
+  --oc-raise: #1a1a1a;
+  --oc-text: #eeeeee;
+  --oc-dim: #9a9a9a;
+  --oc-bar: #4b4b4b;
+  --oc-line: #4b4b4b;
+  --oc-accent: #f3ead8;
+}
+.chat[data-skin="opencode"] .chat-head,
+.chat[data-skin="opencode"] .chat-thread,
+.chat[data-skin="opencode"] .chat-box {
+  background: var(--oc-bg);
+  color: var(--oc-text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  border-radius: 0;
+}
+.chat[data-skin="opencode"] :focus-visible {
+  outline: 2px solid var(--oc-accent);
+  outline-offset: 2px;
+}
+.chat[data-skin="opencode"] .chat-head {
+  gap: 10px;
+  padding: 8px clamp(16px, 2.6vw, 48px);
+  border: 1px solid var(--oc-line);
+  border-bottom: 0;
+  font-size: 13px;
+}
+.chat[data-skin="opencode"] .chat-lights {
+  display: none;
+}
+.chat[data-skin="opencode"] .chat-mark .sprite {
+  width: 18px;
+  height: 18px;
+}
+.chat[data-skin="opencode"] .chat-head b {
+  color: var(--oc-text);
+  font-weight: 700;
+  text-transform: lowercase;
+}
+.chat[data-skin="opencode"] .chat-head small {
+  margin-left: auto;
+  padding: 1px 8px;
+  background: #4b4b4b;
+  color: #ffffff;
+  opacity: 1;
+  font-size: 12px;
+}
+.chat[data-skin="opencode"] .chat-thread {
+  gap: 12px;
+  padding: 18px clamp(16px, 2.6vw, 48px);
+  border: 1px solid var(--oc-line);
+  scrollbar-color: #4b4b4b transparent;
+}
+.chat[data-skin="opencode"] .chat-thread:focus-visible {
+  outline-offset: -4px;
+}
+.chat[data-skin="opencode"] .chat-thread .chat-start {
+  justify-items: start;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.chat[data-skin="opencode"] .chat-start button {
+  max-width: min(70ch, 100%);
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--oc-line);
+  border-radius: 0;
+  background: none;
+  color: var(--oc-text);
+  font-weight: 400;
+  text-align: left;
+  translate: none;
+}
+.chat[data-skin="opencode"] .chat-start button:hover {
+  background: var(--oc-raise);
+  border-color: var(--oc-text);
+  color: var(--oc-text);
+  translate: none;
+}
+.chat[data-skin="opencode"] .said {
+  align-self: flex-start;
+  max-width: 70ch;
+  padding: 6px 14px;
+  border: 0;
+  border-left: 3px solid var(--oc-bar);
+  border-radius: 0;
+  background: none;
+  color: var(--oc-text);
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+.chat[data-skin="opencode"] .said-user {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-left-color: var(--oc-text);
+  background: var(--oc-raise);
+}
+.chat[data-skin="opencode"] .said-who {
+  margin: 0;
+}
+.chat[data-skin="opencode"] .said-who:empty {
+  display: none;
+}
+.chat[data-skin="opencode"] .said button {
+  min-height: 36px;
+  margin: 6px 0 0;
+  color: var(--oc-accent);
+  font-weight: 400;
+}
+.chat[data-skin="opencode"] .said-wait {
+  color: var(--oc-dim);
+}
+.chat[data-skin="opencode"] .said-wait .said-text {
+  margin: 0;
+  color: var(--oc-dim);
+}
+.chat[data-skin="opencode"] .said-wait i {
+  display: none;
+}
+.chat[data-skin="opencode"] .said-wait .said-text::after {
+  content: "\280B";
+  display: inline-block;
+  margin-left: 1ch;
+  animation: oc-spin 0.8s steps(1) infinite;
+}
+@keyframes oc-spin {
+  0% { content: "\280B"; }
+  12.5% { content: "\2819"; }
+  25% { content: "\2839"; }
+  37.5% { content: "\2838"; }
+  50% { content: "\283C"; }
+  62.5% { content: "\2834"; }
+  75% { content: "\2826"; }
+  87.5% { content: "\2827"; }
+}
+.chat[data-skin="opencode"] .chat-box {
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px clamp(16px, 2.6vw, 48px);
+  border: 1px solid var(--oc-line);
+  border-top: 0;
+}
+.chat[data-skin="opencode"] .chat-box:focus-within {
+  border-color: var(--oc-accent);
+}
+.chat[data-skin="opencode"] .chat-prompt {
+  color: var(--oc-text);
+  font-weight: 700;
+}
+.chat[data-skin="opencode"] .chat-box textarea {
+  min-height: 44px;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--oc-text);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  caret-color: var(--oc-accent);
+}
+.chat[data-skin="opencode"] .chat-box textarea::placeholder {
+  color: var(--oc-dim);
+}
+.chat[data-skin="opencode"] .chat-box textarea:focus-visible {
+  outline: 0;
+}
+.chat[data-skin="opencode"] .chat-box button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--oc-text);
+  font-family: inherit;
+  font-weight: 400;
+  box-shadow: none;
+}
+.chat[data-skin="opencode"] .chat-box button::before {
+  content: "[";
+  color: var(--oc-dim);
+}
+.chat[data-skin="opencode"] .chat-box button::after {
+  content: "]";
+  color: var(--oc-dim);
+}
+.chat[data-skin="opencode"] .chat-box button:hover:not(:disabled) {
+  background: var(--oc-text);
+  color: var(--oc-bg);
+}
+.chat[data-skin="opencode"] .chat-box button:hover:not(:disabled)::before,
+.chat[data-skin="opencode"] .chat-box button:hover:not(:disabled)::after {
+  color: var(--oc-bg);
+}
+.chat[data-skin="opencode"] .chat-box button:disabled {
+  background: none;
+  color: var(--oc-dim);
+}
+.chat[data-skin="opencode"] .letter {
+  max-width: 70ch;
+  padding: 12px 14px;
+  border: 1px solid var(--oc-line);
+  border-left: 3px solid var(--oc-text);
+  border-radius: 0;
+  background: var(--oc-raise);
+  color: var(--oc-text);
+}
+.chat[data-skin="opencode"] .letter label {
+  color: var(--oc-text);
+}
+.chat[data-skin="opencode"] .letter textarea {
+  min-height: 110px;
+  border: 1px solid var(--oc-line);
+  border-radius: 0;
+  background: var(--oc-bg);
+  color: var(--oc-text);
+  font-family: inherit;
+  font-size: 16px;
+}
+.chat[data-skin="opencode"] .letter button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: var(--oc-text);
+  color: var(--oc-bg);
+  font-family: inherit;
+  font-weight: 600;
+}
+.chat[data-skin="opencode"] .letter button:disabled {
+  background: #333333;
+  color: var(--oc-dim);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat[data-skin="opencode"] .said-wait .said-text::after {
+    animation: none;
+    content: "...";
+  }
+}
