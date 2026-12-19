@@ -1,36 +1,36 @@
 export const dynamic = "force-dynamic";
 
-import { Nav } from "~/app/_components/nav";
 import { ChatInterface } from "./_components/chat-interface";
-import { getPublicChatConfig } from "~/server/public-cms";
+import { Shell } from "~/app/_components/shell";
+import { Smash } from "~/app/_stage/smash";
+import { getPublicChatConfig, getPublicSiteConfigs } from "~/server/public-cms";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata = {
   title: "Chat — Ali Abdullah",
+  description: "Ask an AI about Ali and their work.",
 };
 
 export default async function ChatPage() {
-  const config = await getPublicChatConfig();
+  const [config, rows] = await Promise.all([
+    getPublicChatConfig(),
+    getPublicSiteConfigs(["contact.email"]),
+  ]);
+  const words = (config.pageTitle ?? "Ask Ali anything").split(" ");
 
   return (
-    <>
-      <Nav />
-      <main className="chat-page">
-        <div className="chat-shell">
-          <div className="chat-head">
-            <div className="title">
-              <span className="dot"></span>
-              {config.pageTitle ?? "Ask Ali anything"}
-            </div>
-            <div className="sub">
-              <b>Model:</b> {config.modelName ?? "claude-3-5-sonnet"}
-            </div>
-          </div>
-          <TRPCReactProvider>
-            <ChatInterface />
-          </TRPCReactProvider>
-        </div>
-      </main>
-    </>
+    <Shell agents={["opencode", "claude"]}>
+      <div className="talk">
+        <Smash className="smash-talk" lines={words} agents={["plain"]}>
+          <p className="talk-who">
+            It&apos;s an AI ({config.modelName}), not me. It can get things
+            wrong.
+          </p>
+        </Smash>
+        <TRPCReactProvider>
+          <ChatInterface email={rows[0]?.value} />
+        </TRPCReactProvider>
+      </div>
+    </Shell>
   );
 }
