@@ -458,6 +458,7 @@ export class Stage {
   stepTo(bot: Bot, to: number, pace: number, dt: number) {
     const speed =
       Math.max(this.width * 0.26, 210) * pace * MINDS[bot.id].pace * (dt / 1000);
+    if (bot.y < this.floor) bot.y = Math.min(this.floor, bot.y + dt * 0.9);
     const d = to - bot.x;
     if (Math.abs(d) > 1) bot.dir = d > 0 ? 1 : -1;
     bot.roll +=

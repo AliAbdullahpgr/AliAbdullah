@@ -1,5 +1,5 @@
 import { AGENTS, type AgentId } from "./agents";
-import type { Beat } from "./beats";
+import type { Beat, Exchange } from "./beats";
 import type { Bot, Stage } from "./engine";
 import { HISTORY, MINDS, TALKS } from "./minds";
 
@@ -42,6 +42,9 @@ export class Life {
   private opening = ["talk", "steal", "brawl", "tag", "lineup"];
   private next = 900;
   private asking = false;
+  /** Milliseconds until anyone may start another fight. */
+  private truce = 0;
+  private said: Exchange[] = [];
 
   constructor(
     private stage: Stage,
@@ -72,6 +75,7 @@ export class Life {
       const drain = b.id === "opencode" ? 45_000 : 160_000;
       this.energy.set(b, clamp((this.energy.get(b) ?? 0.9) - dt / drain, 0, 1));
     }
+    this.truce -= dt;
     this.next -= dt;
     if (this.next > 0) return;
     this.next = 700 + Math.random() * 1100;
@@ -212,23 +216,27 @@ export class Life {
     this.start("reply", bots, async (s) => {
       let beats: Beat[] | null | undefined;
       void reply.then((r) => (beats = r));
+      const ready = this.settle(s);
+      ready.catch(() => undefined);
       for (let i = 0; beats === undefined; i++) {
         const b = bots[i % bots.length]!;
         this.stage.say(b, "…", 500);
         await this.wait(s, 420);
       }
+      await ready;
       if (!beats) {
         const claude = bots.find((b) => b.id === "claude") ?? bots[0]!;
         await this.say(s, claude, "We lost the connection. Try again?");
         return;
       }
-      this.heard(
-        beats
-          .filter((b) => b.say)
-          .map((b) => `${AGENTS[b.who]}: ${b.say}`)
-          .join(" "),
-      );
+      const crew = beats
+        .filter((b) => b.say)
+        .map((b) => `${b.who === "all" ? "Everyone" : AGENTS[b.who]}: ${b.say}`)
+        .join(" ");
+      this.heard(crew);
+      this.said = [...this.said, { visitor: text, crew }].slice(-3);
       for (const beat of beats) await this.perform(s, beat);
+      bots.forEach((b) => this.stage.returnPrize(b));
     });
   }
 
@@ -240,6 +248,7 @@ export class Life {
         signal: AbortSignal.timeout(20_000),
         body: JSON.stringify({
           text,
+          earlier: this.said,
           feelings: this.stage.bots.map((b) => [b.id, this.describe(b)]),
         }),
       });
@@ -253,9 +262,16 @@ export class Life {
   }
 
   private async perform(s: Scene, beat: Beat) {
-    const find = (id?: AgentId) => this.stage.bots.find((b) => b.id === id);
-    const me = find(beat.who);
+    const find = (id?: string) => this.stage.bots.find((b) => b.id === id);
     const you = find(beat.to);
+    if (beat.who === "all") {
+      const group = this.stage.bots.filter(
+        (b) => b !== you && b.id !== beat.but,
+      );
+      await this.together(s, beat, group, you);
+      return;
+    }
+    const me = find(beat.who);
     if (!me) return;
     if (you) this.face(me, you);
     const speak = async () => {
@@ -265,8 +281,19 @@ export class Life {
       await speak();
       await this.brawl(s, me, you);
     } else if (beat.do === "chase" && you) {
-      await speak();
-      await this.chase(s, me, you, 1500);
+      const away = this.run(s, you, 1.3, 4200);
+      const [caught] = await Promise.all([
+        this.chase(s, me, you, 3800),
+        speak(),
+      ]);
+      this.halt(you);
+      await away;
+      if (caught && you.prize) {
+        this.stage.returnPrize(you);
+        this.news(`${me.name} got the letter back.`);
+      }
+      this.face(me, you);
+      this.face(you, me);
     } else if (beat.do === "hug" && you) {
       await this.go(s, me, this.beside(you, me, 0.8), 1.2);
       this.shift(me, you, 0.3);
@@ -275,28 +302,116 @@ export class Life {
       await this.go(s, me, this.beside(you, me, 1.2), 1.2);
       await speak();
     } else if (beat.do === "steal") {
-      await speak();
-      await this.grab(s, me);
-      await this.go(s, me, this.somewhere(me), 1.5);
-      this.stage.returnPrize(me);
+      // The letter stays stolen until somebody catches the thief.
+      const [letter] = await Promise.all([this.grab(s, me), speak()]);
+      if (letter) this.news(`${me.name} stole the “${letter}”.`);
     } else if (beat.do === "vanish") {
       await this.vanish(s, me);
       await speak();
     } else if (beat.do === "float") {
-      await this.rise(s, me, this.size * 2, 700);
-      await speak();
+      await Promise.all([this.rise(s, me, this.size * 2, 900), speak()]);
       await this.rise(s, me, 0, 700);
     } else if (beat.do === "jump") {
       await Promise.all([speak(), this.hop(s, me, 2)]);
+    } else if (beat.do === "dance") {
+      await Promise.all([speak(), this.dance(s, [me])]);
     } else if (beat.do === "sulk") {
-      await speak();
-      await this.sulk(s, me);
+      const left = me.x - this.lo < this.hi - me.x;
+      await Promise.all([
+        this.go(s, me, left ? this.lo : this.hi, 0.8),
+        speak(),
+      ]);
+      me.dir = left ? -1 : 1;
     } else if (beat.do === "nap") {
       await speak();
       me.el.dataset.trick = "nap";
-      await this.say(s, me, "Zzz");
-      delete me.el.dataset.trick;
+      this.stage.say(me, "Zzz", 1300);
+      await this.wait(s, 500);
     } else await speak();
+  }
+
+  /** Everybody does one thing at once. */
+  private async together(s: Scene, beat: Beat, group: Bot[], you?: Bot) {
+    const voice = group.find((b) => b.id === "command") ?? group[0];
+    if (!voice) return;
+    const speak = async () => {
+      if (beat.say) await this.say(s, voice, beat.say);
+    };
+    if (you && ["hug", "approach", "chase", "fight"].includes(beat.do)) {
+      const left = group.filter((b) => b.x <= you.x);
+      const right = group.filter((b) => b.x > you.x);
+      const room = Math.floor((this.hi - this.lo) / (this.size * 0.62));
+      const before = clamp(left.length, Math.max(0, group.length - room), room);
+      // Leaves space on both sides of whoever is in the middle.
+      const order = [...left, ...right].sort((a, b) => a.x - b.x);
+      const gap = Math.min(
+        this.size * 0.62,
+        (this.hi - this.lo) / this.stage.bots.length,
+      );
+      const centre = clamp(
+        you.x,
+        this.lo + gap * before,
+        this.hi - gap * (order.length - before),
+      );
+      await Promise.all([
+        speak(),
+        this.go(s, you, centre, 0.8),
+        ...order.map((b, i) =>
+          this.go(s, b, centre + gap * (i < before ? i - before : i - before + 1), 1.2),
+        ),
+      ]);
+      order.forEach((b) => this.face(b, you));
+      if (beat.do === "hug") {
+        order.forEach((b) => this.shift(b, you, 0.25));
+        this.news(`Everyone is hugging ${you.name}.`);
+        this.stage.say(you, "♥", 1500);
+      }
+      await Promise.all([you, ...order].map((b) => this.hop(s, b, 3)));
+    } else if (beat.do === "dance") {
+      this.news("They are dancing.");
+      await Promise.all([speak(), this.dance(s, group)]);
+    } else if (beat.do === "nap") {
+      await speak();
+      group.forEach((b) => (b.el.dataset.trick = "nap"));
+      this.news("Everyone is asleep.");
+      this.stage.say(voice, "Zzz", 2000);
+      await this.wait(s, 2400);
+      group.forEach((b) => delete b.el.dataset.trick);
+    } else if (beat.do === "float") {
+      await Promise.all([
+        speak(),
+        ...group.map((b, i) =>
+          this.rise(s, b, this.size * (1 + (i % 3) * 0.7), 900),
+        ),
+      ]);
+      await Promise.all(group.map((b) => this.rise(s, b, 0, 800)));
+    } else if (beat.do === "talk") await speak();
+    else
+      await Promise.all([speak(), ...group.map((b) => this.hop(s, b, 3))]);
+  }
+
+  private async dance(s: Scene, bots: Bot[]) {
+    bots.forEach((b) => (b.el.dataset.trick = "dance"));
+    await this.wait(s, 2600);
+    bots.forEach((b) => {
+      if (b.el.dataset.trick === "dance") delete b.el.dataset.trick;
+    });
+  }
+
+  /** Stands everyone side by side, close to where they already were. */
+  private async settle(s: Scene) {
+    const bots = [...this.stage.bots].sort((a, b) => a.x - b.x);
+    const gap = Math.min(
+      this.size * 1.2,
+      (this.hi - this.lo) / Math.max(bots.length - 1, 1),
+    );
+    const spots = bots.map((b) => clamp(b.x, this.lo, this.hi));
+    for (let i = 1; i < spots.length; i++)
+      spots[i] = Math.max(spots[i]!, spots[i - 1]! + gap);
+    spots[spots.length - 1] = Math.min(spots.at(-1)!, this.hi);
+    for (let i = spots.length - 2; i >= 0; i--)
+      spots[i] = Math.min(spots[i]!, spots[i + 1]! - gap);
+    await Promise.all(bots.map((b, i) => this.go(s, b, spots[i]!, 1.1)));
   }
 
   // Choosing
@@ -327,7 +442,8 @@ export class Life {
     const friends = pick((a, b) => this.feel(a, b));
     if (chatters) choices.set("talk", [3, () => this.talk(...chatters)]);
     if (rivals && heat(...rivals) > 0.8) {
-      choices.set("brawl", [
+      if (this.truce <= 0)
+        choices.set("brawl", [
         heat(...rivals),
         () =>
           this.start("brawl", rivals, async (s) => {
@@ -388,7 +504,8 @@ export class Life {
       if (script.end === "laugh") {
         this.shift(a, b, 0.15);
         await Promise.all([this.hop(s, a, 2), this.hop(s, b, 2)]);
-      } else if (script.end === "fight") await this.brawl(s, a, b);
+      } else if (script.end === "fight" && this.truce <= 0)
+        await this.brawl(s, a, b);
       else {
         this.shift(a, b, -0.15);
         const off = Math.random() < 0.5 ? a : b;
@@ -399,6 +516,7 @@ export class Life {
   }
 
   private async brawl(s: Scene, a: Bot, b: Bot) {
+    this.truce = 24_000;
     this.news(`${a.name} and ${b.name} are fighting. Again.`);
     await this.meet(s, a, b, 0.55, 1.5);
     const cloud = this.prop(s, "scuffle", (a.x + b.x) / 2);
@@ -820,6 +938,9 @@ export class Life {
       delete b.el.dataset.walk;
     });
     this.scenes.push(s);
+    // Anyone caught in mid-air by the last scene comes down first.
+    for (const b of bots)
+      if (b.y < this.stage.floor) void this.rise(s, b, 0, 350);
     play(s)
       .catch((why: unknown) => {
         if (why !== STOP) console.error(`Scene "${kind}" failed`, why);

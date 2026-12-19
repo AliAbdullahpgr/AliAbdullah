@@ -11,13 +11,22 @@ export const MOVES = [
   "vanish",
   "float",
   "jump",
+  "dance",
   "sulk",
   "nap",
 ] as const;
 
+/** What a visitor said earlier, and what they got back. */
+export interface Exchange {
+  visitor: string;
+  crew: string;
+}
+
 export interface Beat {
-  who: AgentId;
+  /** "all" is everyone except `to` and `but`. */
+  who: AgentId | "all";
   do: (typeof MOVES)[number];
   to?: AgentId;
+  but?: AgentId;
   say?: string;
 }

@@ -283,6 +283,26 @@ html:has(.site) {
 .bot[data-trick="brawl"] .sprite {
   animation: brawl 0.24s infinite linear;
 }
+.bot[data-trick="dance"] .sprite {
+  transform-origin: 50% 100%;
+  animation: dance 0.56s infinite ease-in-out;
+}
+.bot:nth-child(even)[data-trick="dance"] .sprite {
+  animation-delay: -0.28s;
+}
+@keyframes dance {
+  0%,
+  100% {
+    transform: rotate(-16deg) translateY(0);
+  }
+  25%,
+  75% {
+    transform: translateY(-20%) scale(0.95, 1.08);
+  }
+  50% {
+    transform: rotate(16deg) translateY(0);
+  }
+}
 .bot[data-trick="squash"] .sprite {
   animation: splat 0.34s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
