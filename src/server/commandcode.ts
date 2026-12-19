@@ -2,9 +2,18 @@ import "server-only";
 
 const ENDPOINT = "https://api.commandcode.ai/provider/v1/chat/completions";
 const MODEL = "deepseek/deepseek-v4.1-flash";
-/** The same model on quicker servers, for when the first request fails. */
+/** The same model on quicker servers: first for the hero agents, second for the chat. */
 const RETRY_MODEL = "deepseek/deepseek-v4.1-flash-fast";
-const TIMEOUT_MS = 45_000;
+
+interface Settings {
+  temperature: number;
+  effort: "off" | "low";
+  timeout: number;
+}
+
+const CHAT: Settings = { temperature: 0.4, effort: "low", timeout: 45_000 };
+/** Without thinking first, a short reply takes about 3 seconds instead of 5 to 45. */
+const QUICK: Settings = { temperature: 0.9, effort: "off", timeout: 8_000 };
 
 export interface ModelMessage {
   role: "system" | "user" | "assistant";
@@ -31,7 +40,7 @@ async function* streamOnce(
   model: string,
   messages: ModelMessage[],
   tools: ModelTool[],
-  temperature: number,
+  { temperature, effort, timeout }: Settings,
 ): AsyncGenerator<ModelEvent> {
   const response = await fetch(ENDPOINT, {
     method: "POST",
@@ -43,7 +52,7 @@ async function* streamOnce(
       model,
       messages,
       stream: true,
-      reasoning_effort: "low",
+      reasoning_effort: effort,
       temperature,
       // Covers the model's thinking as well as the short answer.
       max_tokens: 2000,
@@ -58,7 +67,7 @@ async function* streamOnce(
         })),
       }),
     }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok || !response.body) {
     const detail = (await response.text()).slice(0, 300);
@@ -85,12 +94,22 @@ async function* streamOnce(
   }
 }
 
-/** One answer from the quicker servers, for short replies someone is waiting on. */
-export async function askQuickly(messages: ModelMessage[]) {
+async function askOnce(model: string, messages: ModelMessage[]) {
   let answer = "";
-  for await (const event of streamOnce(RETRY_MODEL, messages, [], 0.9))
+  for await (const event of streamOnce(model, messages, [], QUICK))
     if ("text" in event) answer += event.text;
+  if (!answer) throw new Error(`${model} sent an empty answer`);
   return answer;
+}
+
+/** One short answer for someone who is waiting. Slow or failed, the other model tries. */
+export async function askQuickly(messages: ModelMessage[]) {
+  try {
+    return await askOnce(RETRY_MODEL, messages);
+  } catch (error) {
+    console.warn(`Quick request failed, retrying on ${MODEL}`, error);
+    return askOnce(MODEL, messages);
+  }
 }
 
 /** Streams an answer. A second model takes over only if nothing has been sent yet. */
@@ -100,7 +119,7 @@ export async function* streamChat(
 ): AsyncGenerator<ModelEvent> {
   let started = false;
   try {
-    for await (const event of streamOnce(MODEL, messages, tools, 0.4)) {
+    for await (const event of streamOnce(MODEL, messages, tools, CHAT)) {
       started = true;
       yield event;
     }
@@ -109,5 +128,5 @@ export async function* streamChat(
     if (started) throw error;
     console.warn(`Chat request failed, retrying on ${RETRY_MODEL}`, error);
   }
-  yield* streamOnce(RETRY_MODEL, messages, tools, 0.4);
+  yield* streamOnce(RETRY_MODEL, messages, tools, CHAT);
 }
