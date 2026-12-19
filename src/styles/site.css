@@ -2158,9 +2158,46 @@ html:has(.site) {
 .squares .hard {
   background: var(--hot);
 }
-.site .solved p {
+.squares .unrated {
+  background: #fff;
+}
+.solved-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
   margin-top: 14px;
+}
+.site .solved p {
   font-weight: 600;
+}
+/* The practice sites, overlapping like a stack of stickers */
+.year .solved-sites {
+  display: flex;
+}
+.year .solved-sites li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.year .solved-sites li + li {
+  margin-left: -8px;
+}
+.year .solved-sites li:hover {
+  z-index: 1;
+  translate: 0 -6px;
+}
+.solved-sites svg {
+  width: 21px;
+  height: 21px;
 }
 
 

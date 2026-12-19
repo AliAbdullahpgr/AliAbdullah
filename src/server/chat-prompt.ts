@@ -1,11 +1,12 @@
 import "server-only";
 
 import { JOBS, LINKS, WORK, YEARS } from "~/lib/portfolio";
+import { getAllSolved } from "~/server/codolio";
 import { getSolved } from "~/server/leetcode";
 
 /** What the site itself says, so the chat can never know less than the page around it. */
 export async function buildSystemPrompt(basePrompt: string, email?: string) {
-  const solved = await getSolved();
+  const [solved, everywhere] = await Promise.all([getSolved(), getAllSolved()]);
   const projects = WORK.map((w) =>
     [
       `- ${w.title}: ${w.line}`,
@@ -43,7 +44,8 @@ ${projects}
 Competition results:
 ${results}
 
-LeetCode: ${solved.all} problems solved (${solved.easy} easy, ${solved.medium} medium, ${solved.hard} hard).
+Coding problems solved on all sites: ${everywhere.all} (${everywhere.sites.map((s) => `${s.count} ${s.name}`).join(", ")}).
+LeetCode alone: ${solved.all} (${solved.easy} easy, ${solved.medium} medium, ${solved.hard} hard).
 Coding agents Ali uses: Claude Code, Codex, OpenCode, Command Code, Kiro, Antigravity.
 Links: ${LINKS.github} ${LINKS.linkedin} ${LINKS.instagram}${email ? ` Email: ${email}` : ""}
 

@@ -1,10 +1,11 @@
 import { Grow } from "~/app/_stage/grow";
 import { LINKS, YEARS } from "~/lib/portfolio";
-import { getSolved } from "~/server/leetcode";
+import { SITE_MARKS } from "~/app/_stage/sites";
+import { getAllSolved } from "~/server/codolio";
 
 export async function Years() {
-  const solved = await getSolved();
-  const squares = (["easy", "medium", "hard"] as const).flatMap((level) =>
+  const solved = await getAllSolved();
+  const squares = (["easy", "medium", "hard", "unrated"] as const).flatMap((level) =>
     Array.from({ length: solved[level] }, (_, i) => ({
       level,
       id: `${level}-${i}`,
@@ -41,12 +42,29 @@ export async function Years() {
               <i key={id} className={level} />
             ))}
           </div>
-          <p>
-            <a href={LINKS.leetcode} target="_blank" rel="noopener noreferrer">
-              LeetCode problems solved
-            </a>
-            : {solved.easy} easy, {solved.medium} medium, {solved.hard} hard
-          </p>
+          <div className="solved-line">
+            <ul className="solved-sites">
+              {solved.sites.map(({ id, name, count }) => (
+                <li key={id} title={`${name}: ${count}`}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill={SITE_MARKS[id].color}
+                    role="img"
+                    aria-label={`${name}: ${count}`}
+                  >
+                    <path d={SITE_MARKS[id].path} />
+                  </svg>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <a href={LINKS.codolio} target="_blank" rel="noopener noreferrer">
+                Problems solved
+              </a>
+              : {solved.easy} easy, {solved.medium} medium, {solved.hard} hard,{" "}
+              {solved.unrated} unrated
+            </p>
+          </div>
         </div>
       </div>
     </section>
