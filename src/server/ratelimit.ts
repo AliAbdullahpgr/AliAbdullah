@@ -10,7 +10,19 @@ if (!hasRedisEnv && process.env.NODE_ENV === "production") {
   console.info("ℹ️  INFO: Upstash Redis env vars missing. Rate limiting bypassed for local development.");
 }
 
-export const redis = hasRedisEnv ? Redis.fromEnv() : null;
+// No retries: a dead Redis should cost one quick failure, not seconds of backoff.
+export const redis = hasRedisEnv ? Redis.fromEnv({ retry: false }) : null;
+
+let downUntil = 0;
+
+/** Redis, unless it failed in the last 10 minutes. */
+export const liveRedis = () => (Date.now() < downUntil ? null : redis);
+
+/** Stops asking Redis for a while after it fails. */
+export function redisFailed(error: unknown) {
+  if (Date.now() >= downUntil) console.warn("Redis unreachable, using memory for 10 minutes", error);
+  downUntil = Date.now() + 600_000;
+}
 
 interface Limiter {
   limit: (id: string) => Promise<{ success: boolean }>;
@@ -45,10 +57,11 @@ function limiter(max: number, seconds: number): Limiter {
   });
   return {
     async limit(id) {
+      if (!liveRedis()) return local.limit(id);
       try {
         return await shared.limit(id);
       } catch (error) {
-        console.warn("Rate limiting fell back to memory", error);
+        redisFailed(error);
         return local.limit(id);
       }
     },

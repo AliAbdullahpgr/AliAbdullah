@@ -1,6 +1,6 @@
 import "server-only";
 
-import { redis } from "~/server/ratelimit";
+import { liveRedis, redisFailed } from "~/server/ratelimit";
 
 /** Caps what one day can cost the API plan, across all visitors. */
 const ANSWERS_PER_DAY = 300;
@@ -14,13 +14,15 @@ export async function overDailyCap() {
   if (local.day !== day) local = { day, used: 0 };
   local.used++;
   const offline = local.used > ANSWERS_PER_DAY;
+  const redis = liveRedis();
   if (!redis) return offline;
   try {
     const key = `chat-answers:${day}`;
     const used = await redis.incr(key);
     if (used === 1) await redis.expire(key, 172_800);
     return used > ANSWERS_PER_DAY;
-  } catch {
+  } catch (error) {
+    redisFailed(error);
     return offline;
   }
 }
