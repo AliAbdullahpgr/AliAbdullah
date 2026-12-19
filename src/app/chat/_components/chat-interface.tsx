@@ -14,6 +14,8 @@ interface Message {
   text: string;
   tool?: Tool;
   failed?: boolean;
+  /** Seconds the answer took. */
+  took?: number;
 }
 
 interface StreamEvent {
@@ -74,11 +76,7 @@ function Switcher({ skin, pick }: { skin: Skin; pick: (s: Skin) => void }) {
           title={s.name}
           onClick={() => pick(s)}
         >
-          {s.id === "ali" ? (
-            <b aria-hidden="true">A</b>
-          ) : (
-            <Sprite id={s.id} />
-          )}
+          <Sprite id={s.id} />
           <span>{s.name}</span>
         </button>
       ))}
@@ -86,7 +84,14 @@ function Switcher({ skin, pick }: { skin: Skin; pick: (s: Skin) => void }) {
   );
 }
 
-export function ChatInterface({ email }: { email?: string }) {
+export function ChatInterface({
+  email,
+  onSkin,
+}: {
+  email?: string;
+  /** Tells the page which agent is showing, so it can show the same one. */
+  onSkin?: (skin: Skin) => void;
+}) {
   const [skin, setSkin] = useState<Skin>(SKINS[0]!);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -103,11 +108,16 @@ export function ChatInterface({ email }: { email?: string }) {
     } catch {
       // Storage can be blocked; the default look is fine then.
     }
-    setSkin(skinOf(asked ?? saved));
+    const first = skinOf(asked ?? saved);
+    setSkin(first);
+    onSkin?.(first);
+    // Only the first visit to the page decides the starting look.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function pick(next: Skin) {
     setSkin(next);
+    onSkin?.(next);
     try {
       localStorage.setItem(SAVED, next.id);
     } catch {
@@ -139,6 +149,7 @@ export function ChatInterface({ email }: { email?: string }) {
     const base: Message[] = [...history, { role: "user", text: question }];
     setMessages(base);
     setThinking(true);
+    const start = Date.now();
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -175,7 +186,10 @@ export function ChatInterface({ email }: { email?: string }) {
           }
         }
       }
-      const reply: Message[] = answer ? [{ role: "agent", text: answer }] : [];
+      const took = Math.max(1, Math.round((Date.now() - start) / 1000));
+      const reply: Message[] = answer
+        ? [{ role: "agent", text: answer, took }]
+        : [];
       if (tool && email) reply.push({ role: "agent", text: "", tool });
       if (!reply.length) throw new Error("Empty answer");
       setMessages([...base, ...reply]);
@@ -205,22 +219,18 @@ export function ChatInterface({ email }: { email?: string }) {
   return (
     <div className="chat" data-skin={skin.id}>
       <Switcher skin={skin} pick={pick} />
-      {skin.title && (
-        <div className="chat-head">
+      <div className="chat-head">
           <span className="chat-lights" aria-hidden="true">
             <i />
             <i />
             <i />
           </span>
-          {skin.id !== "ali" && (
-            <span className="chat-mark" aria-hidden="true">
-              <Sprite id={skin.id} />
-            </span>
-          )}
+          <span className="chat-mark" aria-hidden="true">
+            <Sprite id={skin.id} />
+          </span>
           <b>{skin.title}</b>
           <small>{skin.sub}</small>
         </div>
-      )}
       <div
         className="chat-thread"
         ref={thread}
@@ -228,6 +238,18 @@ export function ChatInterface({ email }: { email?: string }) {
         role="log"
         aria-label="Conversation"
       >
+        {skin.banner.length > 0 && (
+          <div className="chat-banner" aria-hidden="true">
+            <span className="chat-mark">
+              <Sprite id={skin.id} />
+            </span>
+            <p>
+              {skin.banner.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
+          </div>
+        )}
         {messages.length === 0 && (
           <ul className="chat-start">
             {suggestions.data?.map((s) => (
@@ -254,6 +276,11 @@ export function ChatInterface({ email }: { email?: string }) {
               </span>
               <Who text={m.role === "user" ? skin.you : skin.agent} />
               <span className="said-text">{m.text}</span>
+              {m.took && skin.done && (
+                <span className="said-done" aria-hidden="true">
+                  {skin.done.replace("{s}", String(m.took))}
+                </span>
+              )}
               {m.failed && (
                 <button type="button" onClick={retry} disabled={thinking}>
                   Try again
@@ -307,6 +334,9 @@ export function ChatInterface({ email }: { email?: string }) {
           {skin.send}
         </button>
       </form>
+      <p className="chat-foot" aria-hidden="true">
+        {skin.hint}
+      </p>
     </div>
   );
 }

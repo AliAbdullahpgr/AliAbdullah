@@ -2645,6 +2645,30 @@ html:has(.site) {
 .said-who {
   margin-right: 8px;
 }
+.chat-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.chat-banner .chat-mark .sprite {
+  width: 34px;
+  height: 34px;
+}
+.chat-banner p {
+  display: grid;
+}
+.said-done {
+  display: block;
+  margin-top: 6px;
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+.chat-foot {
+  padding: 0 clamp(16px, 2.6vw, 48px) 10px;
+  background: var(--ink);
+  color: #bdbcb6;
+  font-size: 13px;
+}
 .said-wait .said-text {
   margin-right: 8px;
 }

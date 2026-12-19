@@ -1,8 +1,7 @@
 export const dynamic = "force-dynamic";
 
-import { ChatInterface } from "./_components/chat-interface";
+import { ChatRoom } from "./_components/chat-room";
 import { Shell } from "~/app/_components/shell";
-import { Smash } from "~/app/_stage/smash";
 import { getPublicChatConfig, getPublicSiteConfigs } from "~/server/public-cms";
 import { TRPCReactProvider } from "~/trpc/react";
 
@@ -20,16 +19,9 @@ export default async function ChatPage() {
 
   return (
     <Shell agents={["opencode", "claude"]}>
-      <div className="talk">
-        <Smash className="smash-talk" lines={words} agents={["claude"]}>
-          <p className="talk-who">
-            It&apos;s an AI, not me. It can get things wrong.
-          </p>
-        </Smash>
-        <TRPCReactProvider>
-          <ChatInterface email={rows[0]?.value} />
-        </TRPCReactProvider>
-      </div>
+      <TRPCReactProvider>
+        <ChatRoom words={words} email={rows[0]?.value} />
+      </TRPCReactProvider>
     </Shell>
   );
 }
