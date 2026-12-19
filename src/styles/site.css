@@ -2565,6 +2565,10 @@ html:has(.site) {
   background: #fff;
   border-bottom-left-radius: 3px;
 }
+.chat > .chat-skins {
+  font-family: var(--text), sans-serif;
+  letter-spacing: normal;
+}
 .chat-skins {
   display: flex;
   flex-wrap: wrap;
