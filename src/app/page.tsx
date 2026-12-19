@@ -25,10 +25,10 @@ export default function Home() {
       >
         <div className="hero-who">
           <p>
-            {job.role} at {job.place}
+            {job.role} at {job.place}. 1.5 years building AI.
           </p>
-          <Link className="go" href="#pentas">
-            See Pentas AI
+          <Link className="go" href="/chat">
+            Let&apos;s chat
           </Link>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}

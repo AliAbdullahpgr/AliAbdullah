@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Sprite } from "~/app/_stage/sprite";
 import { api } from "~/trpc/react";
+import { SKINS, skinOf, type Skin } from "./skins";
+
+const SAVED = "chat-skin";
 
 type Tool = "message" | "meeting";
 
@@ -49,12 +53,67 @@ function Letter({ tool, email }: { tool: Tool; email: string }) {
   );
 }
 
+function Who({ text }: { text: string }) {
+  return text ? (
+    <span className="said-who" aria-hidden="true">
+      {text}
+    </span>
+  ) : null;
+}
+
+/** Picks the look of the chat. Each agent's button shows its own mark. */
+function Switcher({ skin, pick }: { skin: Skin; pick: (s: Skin) => void }) {
+  return (
+    <div className="chat-skins" role="radiogroup" aria-label="Chat look">
+      {SKINS.map((s) => (
+        <button
+          type="button"
+          role="radio"
+          key={s.id}
+          aria-checked={skin.id === s.id}
+          title={s.name}
+          onClick={() => pick(s)}
+        >
+          {s.id === "ali" ? (
+            <b aria-hidden="true">A</b>
+          ) : (
+            <Sprite id={s.id} />
+          )}
+          <span>{s.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ChatInterface({ email }: { email?: string }) {
+  const [skin, setSkin] = useState<Skin>(SKINS[0]!);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const thread = useRef<HTMLDivElement>(null);
   const suggestions = api.chat.getSuggestions.useQuery();
+
+  // A link like /chat?as=codex wins; otherwise the last look this visitor chose.
+  useEffect(() => {
+    const asked = new URLSearchParams(location.search).get("as");
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(SAVED);
+    } catch {
+      // Storage can be blocked; the default look is fine then.
+    }
+    setSkin(skinOf(asked ?? saved));
+  }, []);
+
+  function pick(next: Skin) {
+    setSkin(next);
+    try {
+      localStorage.setItem(SAVED, next.id);
+    } catch {
+      // Nothing to keep it in; it lasts until the page closes.
+    }
+  }
 
   useEffect(() => {
     const el = thread.current;
@@ -87,6 +146,7 @@ export function ChatInterface({ email }: { email?: string }) {
         body: JSON.stringify({
           messages: history.map(({ role, text }) => ({ role, text })),
           userMessage: question,
+          voice: skin.id,
         }),
       });
       if (!res.ok || !res.body) throw new Error("Chat request failed");
@@ -143,7 +203,24 @@ export function ChatInterface({ email }: { email?: string }) {
   }
 
   return (
-    <div className="chat">
+    <div className="chat" data-skin={skin.id}>
+      <Switcher skin={skin} pick={pick} />
+      {skin.title && (
+        <div className="chat-head">
+          <span className="chat-lights" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          {skin.id !== "ali" && (
+            <span className="chat-mark" aria-hidden="true">
+              <Sprite id={skin.id} />
+            </span>
+          )}
+          <b>{skin.title}</b>
+          <small>{skin.sub}</small>
+        </div>
+      )}
       <div
         className="chat-thread"
         ref={thread}
@@ -175,7 +252,8 @@ export function ChatInterface({ email }: { email?: string }) {
               <span className="sr-only">
                 {m.role === "user" ? "You: " : "AI: "}
               </span>
-              {m.text}
+              <Who text={m.role === "user" ? skin.you : skin.agent} />
+              <span className="said-text">{m.text}</span>
               {m.failed && (
                 <button type="button" onClick={retry} disabled={thinking}>
                   Try again
@@ -187,6 +265,12 @@ export function ChatInterface({ email }: { email?: string }) {
         {thinking && (
           <div className="said said-agent said-wait">
             <span className="sr-only">Thinking</span>
+            <Who text={skin.agent} />
+            {skin.wait && (
+              <span className="said-text" aria-hidden="true">
+                {skin.wait}
+              </span>
+            )}
             <i />
             <i />
             <i />
@@ -200,9 +284,14 @@ export function ChatInterface({ email }: { email?: string }) {
           submit();
         }}
       >
+        {skin.prompt && (
+          <span className="chat-prompt" aria-hidden="true">
+            {skin.prompt}
+          </span>
+        )}
         <textarea
           aria-label="Your question"
-          placeholder="Ask something"
+          placeholder={skin.placeholder}
           rows={1}
           maxLength={600}
           value={input}
@@ -215,7 +304,7 @@ export function ChatInterface({ email }: { email?: string }) {
           }}
         />
         <button type="submit" disabled={thinking || !input.trim()}>
-          Send
+          {skin.send}
         </button>
       </form>
     </div>

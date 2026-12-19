@@ -6,6 +6,7 @@ import {
   type ModelMessage,
   type ModelTool,
 } from "~/server/commandcode";
+import { skinOf } from "~/app/chat/_components/skins";
 import { overDailyCap } from "~/server/daily-cap";
 import { rateLimitters } from "~/server/ratelimit";
 
@@ -38,6 +39,7 @@ const FORMS: Record<string, "message" | "meeting"> = {
 interface ChatBody {
   messages?: { role?: string; text?: string }[];
   userMessage?: string;
+  voice?: string;
 }
 
 const problem = (error: string, status: number) =>
@@ -74,7 +76,9 @@ export async function POST(req: Request) {
       content: String(m.text).slice(0, MAX_REPLY),
     }));
   // A follow-up depends on what came before, so only first questions are cached.
-  const cacheable = history.length === 0;
+  const voice = skinOf(body.voice);
+  // Cached answers are in the plain voice, so other voices always ask the model.
+  const cacheable = history.length === 0 && !voice.voice;
   const cached = cacheable ? await getChatResponse(question) : null;
 
   if (!cached && (await overDailyCap()))
@@ -97,11 +101,14 @@ export async function POST(req: Request) {
             config?.systemPrompt ?? "",
             contact?.value,
           );
+          const styled = voice.voice
+            ? `${system}\n\nTone: ${voice.voice} Keep every fact exactly as given above, keep it short, and never claim to be that product.`
+            : system;
           let answer = "";
           let form: string | undefined;
           for await (const event of streamChat(
             [
-              { role: "system", content: system },
+              { role: "system", content: styled },
               ...history,
               { role: "user", content: question },
             ],
