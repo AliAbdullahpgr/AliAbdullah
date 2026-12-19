@@ -7,7 +7,6 @@ import { WorkWall } from "~/app/_components/work-wall";
 import { Years } from "~/app/_components/years";
 import { CREW } from "~/app/_stage/agents";
 import { Banter } from "~/app/_stage/banter";
-import { Blame } from "~/app/_stage/blame";
 import { Smash } from "~/app/_stage/smash";
 import { JOBS } from "~/lib/portfolio";
 
@@ -44,7 +43,6 @@ export default function Home() {
         />
       </Smash>
       <Pentas />
-      <Blame />
       <WorkWall />
       <Jobs />
       <Banter />
