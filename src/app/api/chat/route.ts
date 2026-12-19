@@ -87,8 +87,16 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (event: Record<string, unknown>) =>
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+      let open = true;
+      // A visitor who leaves mid-answer closes the stream; the rest is dropped.
+      const send = (event: Record<string, unknown>) => {
+        if (!open) return;
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+        } catch {
+          open = false;
+        }
+      };
       try {
         if (cached) {
           send({ type: "text", chunk: cached });
@@ -130,7 +138,7 @@ export async function POST(req: Request) {
         console.error("Chat failed", error);
         send({ type: "error", message: "The model did not answer" });
       } finally {
-        controller.close();
+        if (open) controller.close();
       }
     },
   });

@@ -11,7 +11,10 @@ interface Settings {
   timeout: number;
 }
 
-const CHAT: Settings = { temperature: 0.4, effort: "low", timeout: 45_000 };
+/** How long the first words may take before the other model is tried. */
+const FIRST_WORDS_MS = 8_000;
+
+const CHAT: Settings = { temperature: 0.4, effort: "off", timeout: 45_000 };
 /** Without thinking first, a short reply takes about 3 seconds instead of 5 to 45. */
 const QUICK: Settings = { temperature: 0.9, effort: "off", timeout: 8_000 };
 
@@ -42,6 +45,24 @@ async function* streamOnce(
   tools: ModelTool[],
   { temperature, effort, timeout }: Settings,
 ): AsyncGenerator<ModelEvent> {
+  // A stalled request is dropped after FIRST_WORDS_MS, so the other model gets a turn.
+  const stall = new AbortController();
+  const waiting = setTimeout(() => stall.abort(), FIRST_WORDS_MS);
+  try {
+    yield* readStream(model, messages, tools, { temperature, effort, timeout }, stall.signal, () => clearTimeout(waiting));
+  } finally {
+    clearTimeout(waiting);
+  }
+}
+
+async function* readStream(
+  model: string,
+  messages: ModelMessage[],
+  tools: ModelTool[],
+  { temperature, effort, timeout }: Settings,
+  stall: AbortSignal,
+  started: () => void,
+): AsyncGenerator<ModelEvent> {
   const response = await fetch(ENDPOINT, {
     method: "POST",
     headers: {
@@ -67,7 +88,7 @@ async function* streamOnce(
         })),
       }),
     }),
-    signal: AbortSignal.timeout(timeout),
+    signal: AbortSignal.any([AbortSignal.timeout(timeout), stall]),
   });
   if (!response.ok || !response.body) {
     const detail = (await response.text()).slice(0, 300);
@@ -87,6 +108,7 @@ async function* streamOnce(
       if (!line.startsWith("data:") || !data) continue;
       if (data === "[DONE]") return;
       const delta = (JSON.parse(data) as Chunk).choices?.[0]?.delta;
+      if (delta?.content || delta?.tool_calls) started();
       if (delta?.content) yield { text: delta.content };
       for (const call of delta?.tool_calls ?? [])
         if (call.function?.name) yield { tool: call.function.name };
