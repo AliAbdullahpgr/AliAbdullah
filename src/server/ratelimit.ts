@@ -12,17 +12,52 @@ if (!hasRedisEnv && process.env.NODE_ENV === "production") {
 
 export const redis = hasRedisEnv ? Redis.fromEnv() : null;
 
-// Mock Ratelimit for development without Redis
-const mockLimit = async () => ({ success: true, pending: Promise.resolve() } as const);
+interface Limiter {
+  limit: (id: string) => Promise<{ success: boolean }>;
+}
+
+/**
+ * Counts in this server's memory. It only sees its own instance, so it is a
+ * floor, used when Redis is missing or cannot be reached.
+ */
+function memoryLimiter(max: number, windowMs: number): Limiter {
+  const hits = new Map<string, number[]>();
+  return {
+    async limit(id) {
+      const now = Date.now();
+      const recent = (hits.get(id) ?? []).filter((t) => now - t < windowMs);
+      recent.push(now);
+      hits.set(id, recent);
+      if (hits.size > 5000) hits.clear();
+      return { success: recent.length <= max };
+    },
+  };
+}
+
+/** Redis when it answers, memory when it does not, so a Redis outage never takes the site down. */
+function limiter(max: number, seconds: number): Limiter {
+  const local = memoryLimiter(max, seconds * 1000);
+  if (!redis) return local;
+  const shared = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(max, `${seconds} s`),
+    analytics: true,
+  });
+  return {
+    async limit(id) {
+      try {
+        return await shared.limit(id);
+      } catch (error) {
+        console.warn("Rate limiting fell back to memory", error);
+        return local.limit(id);
+      }
+    },
+  };
+}
 
 export const rateLimitters = {
   // Relaxed: 100 requests per 10 seconds (for general reads)
-  public: redis 
-    ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(100, "10 s"), analytics: true })
-    : { limit: mockLimit },
-    
+  public: limiter(100, 10),
   // Strict: 10 requests per 10 seconds (for mutations, admin actions, or auth)
-  strict: redis 
-    ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(10, "10 s"), analytics: true })
-    : { limit: mockLimit },
+  strict: limiter(10, 10),
 };
