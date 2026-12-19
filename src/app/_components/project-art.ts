@@ -1,7 +1,7 @@
 export interface ProjectArt {
   word: string;
   gloss: string;
-  layout: "phones" | "windows" | "score";
+  layout: "phones" | "word" | "score";
   shots: { src: string; alt: string; width: number; height: number }[];
 }
 
@@ -29,21 +29,8 @@ const art: Record<string, ProjectArt> = {
   "raf-sp-platform": {
     word: "زراعت",
     gloss: "Zaraat is Urdu for agriculture.",
-    layout: "windows",
-    shots: [
-      {
-        src: "/work/raf-sp-staff.webp",
-        alt: "A RAF-SP department page: 51 posts, 33 filled and 18 vacant, with a chart and a list by designation",
-        width: 1920,
-        height: 1200,
-      },
-      {
-        src: "/work/raf-sp-home.webp",
-        alt: "The RAF-SP home page, headed Regional Agriculture Forum",
-        width: 1920,
-        height: 1200,
-      },
-    ],
+    layout: "word",
+    shots: [],
   },
   hisaabscore: {
     word: "حساب",

@@ -12,19 +12,17 @@ export function ProjectMedia({ slug, title, image }: ProjectMediaProps) {
   const art = getProjectArt(slug);
 
   if (art?.layout === "score") return <ScoreCalculator />;
+  /* The inscription stands alone: RAF-SP holds staff records, so it shows no screens. */
+  if (art?.layout === "word") return null;
 
   if (art) {
     return (
-      <div className={`shots shots-${art.layout}`}>
+      <div className="shots shots-phones">
         {art.shots.map((shot) => (
           <Image
             key={shot.src}
             {...shot}
-            sizes={
-              art.layout === "phones"
-                ? "(min-width: 1024px) 340px, 45vw"
-                : "(min-width: 1024px) 760px, 92vw"
-            }
+            sizes="(min-width: 1024px) 340px, 45vw"
           />
         ))}
       </div>

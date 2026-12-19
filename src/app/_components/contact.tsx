@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getPublicSiteConfigs } from "~/server/public-cms";
+import { socials } from "./socials";
 
 const CONTACT_KEYS = [
   "contact.email",
@@ -42,6 +43,15 @@ export async function Contact() {
                 <a href={cfg["contact.linkedin"]}>LinkedIn</a>
               </li>
             )}
+            <li>
+              <a href={socials.instagram}>Instagram</a>
+            </li>
+            <li>
+              <a href={socials.youtube}>YouTube</a>
+            </li>
+            <li>
+              <a href={socials.leetcode}>LeetCode</a>
+            </li>
             <li>
               <Link href="/chat">Ask the chat about my work</Link>
             </li>
