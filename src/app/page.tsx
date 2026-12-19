@@ -21,7 +21,7 @@ export default function Home() {
         lines={["I build AI agents,", "then I break them."]}
         agents={CREW}
         loose={23}
-        floor={<p>Break something. My agents will fix it.</p>}
+        floor={<p>Grab an agent. Throw it at the headline.</p>}
       >
         <div className="hero-who">
           <p>

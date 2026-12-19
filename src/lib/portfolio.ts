@@ -40,23 +40,35 @@ export const WORK: Work[] = [
   {
     slug: "pentas-ai",
     title: "Pentas AI",
-    line: "An AI agent that tests your site's security, behind a gateway it can't talk its way past.",
+    line: "An AI security agent you talk to. Behind it: a Kali Linux box, a crew of sub-agents and a gateway that can say no.",
     context: "My final-year project.",
     body: [
       {
-        heading: "What it does",
-        text: "You prove you own a site. The agent plans the checks and runs them: security headers, TLS, cookies, email records and files that shouldn't be public. You get a score out of 100, evidence for each finding, the exact fix, and a PDF report.",
+        heading: "Talk to it",
+        text: "You chat, and the agent picks from more than 30 tools. It checks headers, TLS, cookies, email records and leaked files, scores the site out of 100, explains each fix, remembers past runs and can repeat them on a schedule.",
+      },
+      {
+        heading: "The specialist",
+        text: "Harder questions go to a specialist with its own crew of sub-agents: a pentester, a coder, a searcher, an adviser and a memorist. Every job gets its own Kali Linux container in Docker. A firewall opens it to your site for that job, then closes again. The specialist is a customised build of PentAGI, which is open source.",
       },
       {
         heading: "The gateway",
-        text: "The model never decides what is safe. Code outside it checks every tool call for ownership, scope, public addresses only and a call budget. Sensitive checks can wait for a person. Attack tools stay blocked, and every decision goes into a hash-chained log.",
+        text: "The model never decides what is safe. Code outside it checks every tool call for ownership, scope, public addresses only and a call budget. Attack tools are off by default, and every decision goes into a hash-chained log.",
       },
       {
         heading: "In the pictures",
         text: "Pentas inspecting this portfolio on 8 December 2026, where it scored 91, and then refusing to attack it. Access to the live app is by invitation.",
       },
     ],
-    stack: ["Next.js 16", "TypeScript", "AI SDK", "Neon Postgres", "Drizzle"],
+    stack: [
+      "Next.js 16",
+      "TypeScript",
+      "AI SDK",
+      "Docker",
+      "Kali Linux",
+      "PentAGI",
+      "Neon Postgres",
+    ],
     live: "https://pentas-sooty.vercel.app",
     shots: [
       wide(

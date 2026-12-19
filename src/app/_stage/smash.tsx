@@ -57,6 +57,7 @@ export function Smash({
       if (loose !== undefined && !still)
         timer = window.setTimeout(() => {
           if (!s.touched) s.nudge(loose);
+          s.invite();
         }, 700);
     });
     return () => {
