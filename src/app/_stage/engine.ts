@@ -109,15 +109,20 @@ export class Stage {
     readonly reduced: boolean,
   ) {
     this.measure();
-    let width = root.clientWidth;
+    const floorEl = root.querySelector<HTMLElement>("[data-floor]");
+    const shape = () =>
+      [root.clientWidth, root.clientHeight, floorEl?.offsetHeight].join();
+    let known = shape();
+    // Any change of size moves the floor, so the height counts as much as the width.
     const resize = new ResizeObserver(() => {
-      // Phone toolbars change the height constantly; only a new width matters.
-      if (root.clientWidth === width) return;
-      width = root.clientWidth;
-      this.measure();
+      if (shape() === known) return;
+      known = shape();
       this.life?.reset();
+      this.measure();
+      this.wake();
     });
     resize.observe(root);
+    if (floorEl) resize.observe(floorEl);
     const seen = new IntersectionObserver(([entry]) => {
       this.visible = entry?.isIntersecting ?? true;
       if (this.visible) this.wake();
@@ -285,17 +290,24 @@ export class Stage {
       this.reach = [this.botSize * 0.7, this.botSize * 0.7 + span];
       const station =
         this.botSize * 0.9 + (span * (i + 0.35)) / Math.max(els.length, 1);
+      const before = this.bots.find((b) => b.el === el);
+      const x =
+        before && !this.reduced
+          ? Math.max(this.reach[0], Math.min(this.reach[1], before.x))
+          : station;
+      delete el.dataset.hold;
+      delete el.dataset.walk;
       const bot: Bot = {
         id: CODES.get(el.dataset.bot ?? "") ?? "claude",
         el,
         bubble: el.querySelector<HTMLElement>("[data-bubble]")!,
         name: el.dataset.bot ?? "",
-        x: station,
+        x,
         y: this.floor,
         station,
-        dir: i % 2 ? -1 : 1,
-        roll: 0,
-        mode: "idle",
+        dir: before?.dir ?? (i % 2 ? -1 : 1),
+        roll: before?.roll ?? 0,
+        mode: x === station ? "idle" : "return",
         spin: 0,
         halt: false,
         prize: null,
@@ -590,7 +602,8 @@ export class Stage {
     const edge = (x: number) =>
       Math.max(S / 2, Math.min(this.width - S / 2, x));
 
-    if (bot.mode === "return" && bot.y < this.floor)
+    const grounded = bot.mode === "return" || bot.mode === "idle";
+    if (grounded && bot.y !== this.floor)
       bot.y = Math.min(this.floor, bot.y + dt * 0.9);
     if (bot.mode === "idle" || bot.mode === "return") {
       const next = this.pieces
