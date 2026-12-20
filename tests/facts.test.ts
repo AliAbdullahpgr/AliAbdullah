@@ -32,7 +32,7 @@ for (const [what, sql] of Object.entries(REFUSED))
 
 test("still has every project after the attempts above", async () => {
   const [row] = await rows("SELECT COUNT(*) AS n FROM projects WHERE size = 'main'");
-  assert.equal(row?.n, 9);
+  assert.equal(row?.n, 10);
 });
 
 test("joins, filters and adds up", async () => {

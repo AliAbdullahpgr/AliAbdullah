@@ -1,9 +1,17 @@
 import "server-only";
 
 import { DatabaseSync, constants, type SQLInputValue } from "node:sqlite";
-import { JOBS, PAPER, SMALLER, WORK, YEARS } from "~/lib/portfolio";
+import {
+  JOBS,
+  PAPER,
+  SMALLER,
+  VOLUNTEER_NOTE,
+  VOLUNTEER_SLUG,
+  WORK,
+  YEARS,
+} from "~/lib/portfolio";
 import { getAllSolved } from "~/server/codolio";
-import { getPublicArticles } from "~/server/public-cms";
+import { getPublicArticles, getPublicProjectBySlug } from "~/server/public-cms";
 
 /**
  * Everything the chat may look up, and nothing else. The tables live in memory
@@ -99,15 +107,22 @@ function timing(job: (typeof JOBS)[number]) {
   );
   const names = (jobs: typeof others) => jobs.map((o) => o.place).join(", ");
   return [
+    job.to ? "Has ended." : "Current job.",
     before.length ? `Came after: ${names(before)}.` : "Came first.",
-    alongside.length && `At the same time as: ${names(alongside)}.`,
+    alongside.length && `Overlapped with: ${names(alongside)}.`,
   ]
     .filter(Boolean)
     .join(" ");
 }
 
+/** Every job in one line each, for the prompt: it comes up in most conversations. */
+export const JOB_LINES = JOBS.map(
+  (j) => `- ${j.role} at ${j.place}, ${j.when}. ${j.line} ${timing(j)}`,
+).join("\n");
+
 async function build() {
-  const [solved, articles] = await Promise.all([
+  const [volunteer, solved, articles] = await Promise.all([
+    getPublicProjectBySlug(VOLUNTEER_SLUG),
     getAllSolved(),
     getPublicArticles(),
   ]);
@@ -133,6 +148,26 @@ async function build() {
       w.live ?? null,
       w.repo ?? null,
     ]),
+    ...(volunteer
+      ? [
+          [
+            volunteer.slug,
+            volunteer.title,
+            volunteer.lede,
+            VOLUNTEER_NOTE,
+            plainText(
+              [
+                volunteer.desc,
+                ...volunteer.sections.map((s) => `${s.heading}: ${s.content}`),
+              ].join("\n"),
+            ),
+            (volunteer.stack as unknown as string[]).join(", "),
+            "main",
+            null,
+            null,
+          ],
+        ]
+      : []),
     ...SMALLER.map((p) => [
       p.repo.toLowerCase(),
       p.name,

@@ -91,6 +91,9 @@ function cardsFor(answer: string): ProjectCard[] {
     }));
 }
 
+const NOW_QUESTION = "What is Ali doing right now?";
+const ASKS_NOW = /(doing|working on) (right )?now/i;
+
 /** How much of the text is safe to show: up to the follow-up mark, or to what may become it. */
 function shownLength(text: string) {
   const mark = text.indexOf(NEXT_MARK);
@@ -100,15 +103,18 @@ function shownLength(text: string) {
   return text.length;
 }
 
-function followUps(text: string) {
+/**
+ * The questions to offer next. Until Ali's job has come up, the first one always
+ * asks about it; afterwards that question has been answered and is left out.
+ */
+function followUps(text: string, jobKnown: boolean) {
   const mark = text.indexOf(NEXT_MARK);
-  if (mark < 0) return [];
-  return text
-    .slice(mark + NEXT_MARK.length)
+  const offered = mark < 0 ? "" : text.slice(mark + NEXT_MARK.length);
+  const questions = offered
     .split(/[|\n]/)
     .map((q) => q.replace("</next>", "").trim())
-    .filter((q) => q.length > 3 && q.length <= 120)
-    .slice(0, 3);
+    .filter((q) => q.length > 3 && q.length <= 120 && !ASKS_NOW.test(q));
+  return [...(jobKnown ? [] : [NOW_QUESTION]), ...questions].slice(0, 3);
 }
 
 const problem = (error: string, status: number) =>
@@ -255,7 +261,12 @@ export async function POST(req: Request) {
       } else {
         const cards = cardsFor(raw.slice(0, shown));
         if (cards.length) writer.write({ type: "data-projects", data: cards });
-        const next = followUps(raw);
+        const next = followUps(
+          raw,
+          [...turns.map((t) => t.text), raw.slice(0, shown)].some((t) =>
+            t.includes("VieroMind"),
+          ),
+        );
         if (next.length) writer.write({ type: "data-next", data: next });
       }
       writer.write({

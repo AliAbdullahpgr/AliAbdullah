@@ -61,6 +61,39 @@ const HAS = [
 for (const [question, expected] of HAS)
   test(question, async () => assert.match((await ask(question)).text, expected));
 
+// The buttons a visitor sees first, and the questions people open with.
+const NOW = /VieroMind/;
+const STILL_THERE = /(still|currently) (with|at|works? (with|at)|working (with|at)|leads?|leading) (Coding Hawks|MNSUAM|Dev Weekends)/i;
+for (const question of [
+  "hi",
+  "What is Ali working on right now?",
+  "What is he doing right now?",
+  "Who is Ali?",
+  "Tell me about Ali's experience",
+  "Is he open to new work?",
+  "Ali aaj kal kya kar raha hai?",
+])
+  test(`opens with the current job: ${question}`, async () => {
+    const { text } = await ask(question);
+    assert.match(text, NOW);
+    assert.doesNotMatch(text, STILL_THERE);
+    if (!question.includes("new work"))
+      assert.doesNotMatch(text, /open to|available|looking for/i);
+  });
+
+test("answers the other starter questions", async () => {
+  assert.match((await ask("Walk me through RAF-SP — what was hard about it?")).text, /RAF-SP[\s\S]*(agri|department|asset|data)/i);
+  const stack = await ask("What's his stack and how does he pick tools?");
+  assert.match(stack.text, /Next\.js|TypeScript/);
+});
+
+test("asks what Ali is doing until that has come up", async () => {
+  const before = await ask("How many hard problems has Ali solved?");
+  if (!NOW.test(before.text)) assert.equal(before.next[0], "What is Ali doing right now?");
+  const after = await ask("What is Ali doing right now?");
+  assert.ok(!after.next.includes("What is Ali doing right now?"));
+});
+
 test("names projects with cards and offers follow-ups", async () => {
   const a = await ask("Tell me about Code Muhafiz");
   assert.deepEqual(a.cards.slice(0, 1), ["Code Muhafiz"]);
