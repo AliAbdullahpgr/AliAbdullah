@@ -1,5 +1,4 @@
 import "~/styles/site.css";
-import { Playfair_Display } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Nav } from "./nav";
@@ -19,10 +18,10 @@ const text = localFont({
 });
 
 /** The face of @ali.breaks.ai, for accents. */
-const brand = Playfair_Display({
-  subsets: ["latin"],
+const brand = localFont({
+  src: "../../fonts/playfair-italic.woff2",
   style: "italic",
-  weight: ["700", "900"],
+  weight: "400 900",
   variable: "--brand",
 });
 

@@ -1,18 +1,20 @@
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { Bench, Kit } from "~/app/_stage/bench";
 import { Circuit } from "~/app/_stage/circuit";
 import { WORK } from "~/lib/portfolio";
 
 // Pentas has its own brand, so its section brings its own type.
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
+const archivo = localFont({
+  src: "../../fonts/archivo.woff2",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   variable: "--archivo",
   preload: false,
 });
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrains = localFont({
+  src: "../../fonts/jetbrains.woff2",
+  weight: "100 800",
   variable: "--jetbrains",
   preload: false,
 });
