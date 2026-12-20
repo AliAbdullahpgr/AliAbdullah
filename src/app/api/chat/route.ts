@@ -1,13 +1,24 @@
-import { db } from "~/server/db";
-import { getChatResponse, setChatResponse } from "~/server/chat-cache";
-import { buildSystemPrompt } from "~/server/chat-prompt";
 import {
-  streamChat,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  isStepCount,
+  streamText,
+  tool,
   type ModelMessage,
-  type ModelTool,
-} from "~/server/commandcode";
+} from "ai";
+import { z } from "zod";
 import { skinOf } from "~/app/chat/_components/skins";
+import type { ChatMessage, Form, ProjectCard } from "~/lib/chat-message";
+import { WORK } from "~/lib/portfolio";
+import {
+  buildSystemPrompt,
+  NEXT_MARK,
+  PROMPT_VERSION,
+} from "~/server/chat-prompt";
+import { CHAT_MODELS } from "~/server/commandcode";
 import { overDailyCap } from "~/server/daily-cap";
+import { db } from "~/server/db";
+import { queryFacts } from "~/server/facts";
 import { rateLimitters } from "~/server/ratelimit";
 
 export const runtime = "nodejs";
@@ -16,30 +27,88 @@ export const maxDuration = 100;
 const MAX_QUESTION = 600;
 const MAX_REPLY = 2000;
 const MAX_TURNS = 12;
+/** Model calls for one answer: up to three lookups, then the answer itself. */
+const MAX_STEPS = 4;
+const MAX_CARDS = 3;
+/** Characters held back at the start of a step, in case they only announce a lookup. */
+const HELD = 60;
 
-const tools: ModelTool[] = [
-  {
-    name: "send_message",
+const bodySchema = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string() }))
+    .min(1)
+    .max(200),
+  voice: z.string().optional(),
+});
+
+const tools = {
+  query_facts: tool({
+    description:
+      "Look up facts about Ali with one read-only SQLite SELECT query.",
+    inputSchema: z.object({ sql: z.string().describe("One SELECT statement") }),
+    execute: async ({ sql }) => {
+      const result = await queryFacts(sql);
+      console.info("chat.query", {
+        sql,
+        ...("error" in result
+          ? { error: result.error }
+          : { rows: result.rows.length }),
+      });
+      return result;
+    },
+  }),
+  send_message: tool({
     description:
       "Open a form where the visitor writes an email to Ali. Use it when they want to contact Ali or leave a message.",
-  },
-  {
-    name: "schedule_meeting",
+    inputSchema: z.object({}),
+    execute: () => "The form is open below your answer.",
+  }),
+  schedule_meeting: tool({
     description:
       "Open a form where the visitor asks Ali for a call. Use it when they want a call or a meeting.",
-  },
-];
+    inputSchema: z.object({}),
+    execute: () => "The form is open below your answer.",
+  }),
+};
 
 /** Tool names as the chat page knows them. */
-const FORMS: Record<string, "message" | "meeting"> = {
+const FORMS: Record<string, Form> = {
   send_message: "message",
   schedule_meeting: "meeting",
 };
 
-interface ChatBody {
-  messages?: { role?: string; text?: string }[];
-  userMessage?: string;
-  voice?: string;
+/** The projects an answer names, in the order it names them. */
+function cardsFor(answer: string): ProjectCard[] {
+  return WORK.map((work) => ({ work, at: answer.indexOf(work.title) }))
+    .filter(({ at }) => at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .slice(0, MAX_CARDS)
+    .map(({ work: { slug, title, line, shots } }) => ({
+      slug,
+      title,
+      line,
+      image: shots[0] && { src: shots[0].src, alt: shots[0].alt },
+    }));
+}
+
+/** How much of the text is safe to show: up to the follow-up mark, or to what may become it. */
+function shownLength(text: string) {
+  const mark = text.indexOf(NEXT_MARK);
+  if (mark >= 0) return mark;
+  for (let n = Math.min(NEXT_MARK.length - 1, text.length); n > 0; n--)
+    if (NEXT_MARK.startsWith(text.slice(-n))) return text.length - n;
+  return text.length;
+}
+
+function followUps(text: string) {
+  const mark = text.indexOf(NEXT_MARK);
+  if (mark < 0) return [];
+  return text
+    .slice(mark + NEXT_MARK.length)
+    .split(/[|\n]/)
+    .map((q) => q.replace("</next>", "").trim())
+    .filter((q) => q.length > 3 && q.length <= 120)
+    .slice(0, 3);
 }
 
 const problem = (error: string, status: number) =>
@@ -49,14 +118,18 @@ export async function POST(req: Request) {
   if (!process.env.COMMANDCODE_API_KEY)
     return problem("Chat is not set up", 500);
 
-  let body: ChatBody;
+  let json: unknown;
   try {
-    body = (await req.json()) as ChatBody;
+    json = await req.json();
   } catch {
     return problem("Invalid request body", 400);
   }
+  const body = bodySchema.safeParse(json);
+  if (!body.success) return problem("Invalid request body", 400);
 
-  const question = String(body.userMessage ?? "").trim();
+  const turns = body.data.messages;
+  const last = turns.at(-1);
+  const question = last?.role === "user" ? last.text.trim() : "";
   if (!question) return problem("Empty message", 400);
   if (question.length > MAX_QUESTION) return problem("Message too long", 413);
 
@@ -65,89 +138,134 @@ export async function POST(req: Request) {
     `chat:${ip ?? "unknown"}`,
   );
   if (!success) return problem("Too many messages", 429);
+  if (await overDailyCap()) return problem("The chat has had a busy day", 429);
 
-  const history: ModelMessage[] = (
-    Array.isArray(body.messages) ? body.messages : []
-  )
-    .slice(-MAX_TURNS)
-    .filter((m) => m?.text)
-    .map((m) => ({
-      role: m.role === "user" ? "user" : "assistant",
-      content: String(m.text).slice(0, MAX_REPLY),
-    }));
-  // A follow-up depends on what came before, so only first questions are cached.
-  const voice = skinOf(body.voice);
-  // Cached answers are in the plain voice, so other voices always ask the model.
-  const cacheable = history.length === 0 && !voice.voice;
-  const cached = cacheable ? await getChatResponse(question) : null;
+  const messages: ModelMessage[] = [
+    ...turns
+      .slice(0, -1)
+      .filter((m) => m.text.trim())
+      .slice(-MAX_TURNS)
+      .map(({ role, text }) => ({ role, content: text.slice(0, MAX_REPLY) })),
+    { role: "user", content: question },
+  ];
+  const startedAt = Date.now();
 
-  if (!cached && (await overDailyCap()))
-    return problem("The chat has had a busy day", 429);
+  const stream = createUIMessageStream<ChatMessage>({
+    onError: (error) => {
+      console.error("Chat failed", error);
+      return "The model did not answer";
+    },
+    execute: async ({ writer }) => {
+      const [config, contact] = await Promise.all([
+        db.chatConfig.findFirst(),
+        db.siteConfig.findUnique({ where: { key: "contact.email" } }),
+      ]);
+      const instructions = buildSystemPrompt({
+        base: config?.systemPrompt ?? "",
+        email: contact?.value,
+        voice: skinOf(body.data.voice).voice,
+      });
 
-  const encoder = new TextEncoder();
-  const stream = new ReadableStream({
-    async start(controller) {
-      let open = true;
-      // A visitor who leaves mid-answer closes the stream; the rest is dropped.
-      const send = (event: Record<string, unknown>) => {
-        if (!open) return;
-        try {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-        } catch {
-          open = false;
-        }
+      const id = "answer";
+      let raw = "";
+      let shown = 0;
+      let form: Form | undefined;
+      const show = (end: number) => {
+        if (end <= shown) return;
+        if (shown === 0) writer.write({ type: "text-start", id });
+        writer.write({ type: "text-delta", id, delta: raw.slice(shown, end) });
+        shown = end;
       };
-      try {
-        if (cached) {
-          send({ type: "text", chunk: cached });
-        } else {
-          const [config, contact] = await Promise.all([
-            db.chatConfig.findFirst(),
-            db.siteConfig.findUnique({ where: { key: "contact.email" } }),
-          ]);
-          const system = await buildSystemPrompt(
-            config?.systemPrompt ?? "",
-            contact?.value,
-          );
-          const styled = voice.voice
-            ? `${system}\n\nTone: ${voice.voice} Keep every fact exactly as given above, keep it short, and never claim to be that product.`
-            : system;
-          let answer = "";
-          let form: string | undefined;
-          for await (const event of streamChat(
-            [
-              { role: "system", content: styled },
-              ...history,
-              { role: "user", content: question },
-            ],
+
+      for (const [attempt, model] of CHAT_MODELS.entries()) {
+        raw = "";
+        form = undefined;
+        try {
+          const result = streamText({
+            model,
+            instructions,
+            messages,
             tools,
-          )) {
-            if ("text" in event) {
-              answer += event.text;
-              send({ type: "text", chunk: event.text });
-            } else if (FORMS[event.tool] && !form) {
-              form = FORMS[event.tool];
-              send({ type: "tool", name: form });
+            temperature: 0.4,
+            maxOutputTokens: 2000,
+            maxRetries: 0,
+            stopWhen: [
+              isStepCount(MAX_STEPS),
+              // A form that already came with words needs no second round of them.
+              ({ steps }) =>
+                steps.at(-1)?.toolCalls.some((c) => c.toolName in FORMS) ===
+                  true && raw.trim().length > 0,
+            ],
+            // The last step has to be words, not another lookup.
+            prepareStep: ({ stepNumber }) =>
+              stepNumber === MAX_STEPS - 1 ? { toolChoice: "none" } : undefined,
+            timeout: { firstChunkMs: 8_000, chunkMs: 8_000, totalMs: 45_000 },
+            abortSignal: req.signal,
+            // Errors are handled where the stream is read.
+            onError: () => undefined,
+          });
+          let steps = 0;
+          let stepStart = 0;
+          for await (const part of result.stream) {
+            if (part.type === "error") throw part.error;
+            if (part.type === "abort") throw new Error("The model timed out");
+            if (part.type === "finish-step") {
+              steps++;
+              show(shownLength(raw));
+              // Words from two steps must not run together.
+              if (/\S$/.test(raw)) raw += " ";
+              stepStart = raw.length;
+            }
+            if (part.type === "tool-call") {
+              form ??= FORMS[part.toolName];
+              // "Let me look that up" says nothing, so it is dropped.
+              if (part.toolName === "query_facts" && shown <= stepStart)
+                raw = raw.slice(0, stepStart);
+            }
+            if (part.type === "text-delta") {
+              raw += part.text;
+              if (raw.length - stepStart > HELD) show(shownLength(raw));
             }
           }
-          if (cacheable && answer && !form)
-            void setChatResponse(question, answer);
+          if (!raw.trim() && !form) throw new Error("Empty answer");
+          const usage = await result.totalUsage;
+          console.info("chat.answer", {
+            prompt: PROMPT_VERSION,
+            model: model.modelId,
+            steps,
+            ms: Date.now() - startedAt,
+            inputTokens: usage.inputTokens,
+            outputTokens: usage.outputTokens,
+          });
+          break;
+        } catch (error) {
+          // Another model may take over only while the visitor has seen nothing.
+          const final = attempt === CHAT_MODELS.length - 1;
+          if (shown > 0 || final || req.signal.aborted) throw error;
+          console.warn(`Chat request failed on ${model.modelId}`, error);
         }
-        send({ type: "done" });
-      } catch (error) {
-        console.error("Chat failed", error);
-        send({ type: "error", message: "The model did not answer" });
-      } finally {
-        if (open) controller.close();
       }
+
+      const mark = raw.indexOf(NEXT_MARK);
+      show(mark >= 0 ? mark : raw.length);
+      if (shown > 0) writer.write({ type: "text-end", id });
+
+      if (form) {
+        writer.write({ type: "data-form", data: form });
+      } else {
+        const cards = cardsFor(raw.slice(0, shown));
+        if (cards.length) writer.write({ type: "data-projects", data: cards });
+        const next = followUps(raw);
+        if (next.length) writer.write({ type: "data-next", data: next });
+      }
+      writer.write({
+        type: "message-metadata",
+        messageMetadata: {
+          took: Math.max(1, Math.round((Date.now() - startedAt) / 1000)),
+        },
+      });
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-    },
-  });
+  return createUIMessageStreamResponse({ stream });
 }

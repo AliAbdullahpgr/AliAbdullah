@@ -20,7 +20,7 @@ interface Counts {
 export interface Solved extends Counts {
   /** Solved on sites that do not grade their problems. */
   unrated: number;
-  sites: { id: SiteId; name: string; count: number }[];
+  sites: ({ id: SiteId; name: string; count: number } & Counts)[];
 }
 
 const plain = (all: number): Counts => ({ all, easy: 0, medium: 0, hard: 0 });
@@ -101,6 +101,6 @@ export async function getAllSolved(): Promise<Solved> {
     medium,
     hard,
     unrated: Math.max(0, all - easy - medium - hard),
-    sites: rows.map(({ id, all: count }) => ({ id, name: SITES[id], count })),
+    sites: rows.map((r) => ({ ...r, name: SITES[r.id], count: r.all })),
   };
 }

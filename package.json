@@ -25,10 +25,14 @@
     "preview": "next build && next start",
     "start": "next start",
     "test": "node --test tests/production-contract.test.mjs",
+    "test:chat": "node --test tests/chat-route.test.mjs",
+    "test:facts": "tsx --conditions=react-server --env-file-if-exists=.env --env-file-if-exists=.env.local --test tests/facts.test.ts",
     "test:production": "node --test tests/production-contract.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.109",
+    "@ai-sdk/react": "^4.0.211",
     "@auth/prisma-adapter": "^2.7.2",
     "@libsql/client": "^0.17.3",
     "@prisma/adapter-libsql": "^6.19.3",
@@ -43,6 +47,7 @@
     "@uploadthing/react": "^7.3.3",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",
+    "ai": "^7.1.15",
     "better-auth": "^1.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -60,7 +65,7 @@
     "superjson": "^2.2.1",
     "tailwind-merge": "^3.5.0",
     "uploadthing": "^7.7.4",
-    "zod": "^3.24.2"
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",

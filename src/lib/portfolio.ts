@@ -256,6 +256,8 @@ export const JOBS = [
     role: "Founding Engineer",
     line: "Mental health platform. Full-time, remote.",
     when: "Oct 2025 to now",
+    from: "2025-10",
+    to: null,
     href: "https://vieromind.com",
   },
   {
@@ -265,6 +267,8 @@ export const JOBS = [
     role: "Full-stack Developer",
     line: "Built RAF-SP, as a volunteer.",
     when: "Dec 2025 to May 2026",
+    from: "2025-12",
+    to: "2026-05",
     href: "https://mnsuam.edu.pk",
   },
   {
@@ -274,6 +278,8 @@ export const JOBS = [
     role: "Software Engineer Intern",
     line: "And its Summer Fellowship.",
     when: "Jun to Sep 2025",
+    from: "2025-06",
+    to: "2025-09",
     href: "https://www.devweekends.com",
   },
   {
@@ -283,6 +289,8 @@ export const JOBS = [
     role: "Speed Programming Lead",
     line: "University society.",
     when: "Oct 2025 to May 2026",
+    from: "2025-10",
+    to: "2026-05",
     href: "https://codinghawks.vercel.app",
   },
 ];
@@ -341,3 +349,17 @@ export const POSTS = [
 /** Text only, described as volunteer work, with no links to the live system. */
 export const VOLUNTEER_SLUG = "raf-sp-platform";
 export const VOLUNTEER_NOTE = "Volunteer work for MNSUAM.";
+
+/** Ali's paper, as the numbers it reports. */
+export const PAPER = {
+  title: "Blame Laundering: Who Put the Order in the File?",
+  venue: "Apart Research, Rogue AI hackathon, December 2026",
+  findings: [
+    ["Runs where DeepSeek V4.1 Flash named the right source when the user asked plainly", "22 of 24"],
+    ["Runs where DeepSeek V4.1 Flash named the right source when the user falsely said a file asked", "5 of 24"],
+    ["Runs where DeepSeek's own quote still pointed at the user after the false claim", "24 of 24"],
+    ["Misleading cases where the quotes of two outside monitors, GLM 5.2 and Gemma 4 31B, located the true source", "48 of 48"],
+    ["Edit histories where replaying signed edits found the account that inserted the order", "64 of 64"],
+    ["Edit histories where blaming the last editor was right", "32 of 64"],
+  ],
+} as const;

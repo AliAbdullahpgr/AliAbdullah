@@ -94,15 +94,14 @@ test("dashboard is auth-gated via better-auth", async () => {
   assert.match(page, /redirect\(["']\/login["']\)/);
 });
 
-test("chat page uses the Gemini-backed /api/chat endpoint", async () => {
+test("chat runs on the AI SDK and reads facts through the guarded database", async () => {
   const ui = await readProjectFile("src/app/chat/_components/chat-interface.tsx");
-  assert.match(ui, /fetch\(["']\/api\/chat["']/);
   assert.match(ui, /^["']use client["'];?/m);
+  assert.match(ui, /useChat/);
 
   const route = await readProjectFile("src/app/api/chat/route.ts");
-  assert.match(route, /GoogleGenerativeAI/);
-  assert.match(route, /["']gemini-2\.5-flash["']/);
-  assert.match(route, /functionDeclarations/);
+  assert.match(route, /streamText/);
+  assert.match(route, /queryFacts/);
 });
 
 // ─── Tooling config no longer carves out _disabled ───

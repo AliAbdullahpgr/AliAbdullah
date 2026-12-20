@@ -1,31 +1,66 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import Image from "next/image";
+import Link from "next/link";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Sprite } from "~/app/_stage/sprite";
+import {
+  textOf,
+  type ChatMessage,
+  type Form,
+  type ProjectCard,
+} from "~/lib/chat-message";
 import { api } from "~/trpc/react";
 import { SKINS, skinOf, type Skin } from "./skins";
 
 const SAVED = "chat-skin";
+const THREAD = "chat-thread";
+/** Messages kept in the visitor's browser. */
+const KEPT = 30;
 
-type Tool = "message" | "meeting";
+const transport = new DefaultChatTransport<ChatMessage>({
+  api: "/api/chat",
+  // Only the words go to the server, not the cards and forms around them.
+  prepareSendMessagesRequest: ({ messages, body }) => ({
+    body: {
+      ...body,
+      messages: messages
+        .slice(-KEPT)
+        .map((m) => ({ role: m.role, text: textOf(m) })),
+    },
+  }),
+});
 
-interface Message {
-  role: "user" | "agent";
-  text: string;
-  tool?: Tool;
-  failed?: boolean;
-  /** Seconds the answer took. */
-  took?: number;
+/** The last conversation in this browser, or nothing if there is none or it cannot be read. */
+function savedThread(): ChatMessage[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(THREAD) ?? "[]");
+    if (!Array.isArray(saved)) return [];
+    return (saved as Partial<ChatMessage>[]).filter(
+      (m): m is ChatMessage =>
+        typeof m?.id === "string" &&
+        (m.role === "user" || m.role === "assistant") &&
+        Array.isArray(m.parts),
+    );
+  } catch {
+    return [];
+  }
 }
 
-interface StreamEvent {
-  type: string;
-  chunk?: string;
-  name?: Tool;
+function keep(messages: ChatMessage[]) {
+  try {
+    if (messages.length)
+      localStorage.setItem(THREAD, JSON.stringify(messages.slice(-KEPT)));
+    else localStorage.removeItem(THREAD);
+  } catch {
+    // Storage can be blocked or full; the chat then lasts until the page closes.
+  }
 }
 
-function Letter({ tool, email }: { tool: Tool; email: string }) {
-  const meeting = tool === "meeting";
+function Letter({ form, email }: { form: Form; email: string }) {
+  const meeting = form === "meeting";
   const [value, setValue] = useState("");
   return (
     <form
@@ -74,23 +109,57 @@ function Who({ text }: { text: string }) {
   ) : null;
 }
 
-/** Picks the look of the chat. Each agent's button shows its own mark. */
-function Switcher({ skin, pick }: { skin: Skin; pick: (s: Skin) => void }) {
+function Cards({ projects }: { projects: ProjectCard[] }) {
   return (
-    <div className="chat-skins" role="radiogroup" aria-label="Chat look">
-      {SKINS.map((s) => (
-        <button
-          type="button"
-          role="radio"
-          key={s.id}
-          aria-checked={skin.id === s.id}
-          title={s.name}
-          onClick={() => pick(s)}
-        >
-          <Sprite id={s.id} />
-          <span>{s.name}</span>
-        </button>
+    <ul className="chat-cards">
+      {projects.map(({ slug, title, line, image }) => (
+        <li key={slug}>
+          <Link href={`/projects/${slug}`}>
+            {image && (
+              <Image src={image.src} alt={image.alt} width={320} height={180} />
+            )}
+            <b>{title}</b>
+            <span>{line}</span>
+          </Link>
+        </li>
       ))}
+    </ul>
+  );
+}
+
+/** Picks the look of the chat. Each agent's button shows its own mark. */
+function Switcher({
+  skin,
+  pick,
+  clear,
+}: {
+  skin: Skin;
+  pick: (s: Skin) => void;
+  /** Missing while there is nothing to clear. */
+  clear?: () => void;
+}) {
+  return (
+    <div className="chat-skins">
+      <div role="radiogroup" aria-label="Chat look">
+        {SKINS.map((s) => (
+          <button
+            type="button"
+            role="radio"
+            key={s.id}
+            aria-checked={skin.id === s.id}
+            title={s.name}
+            onClick={() => pick(s)}
+          >
+            <Sprite id={s.id} />
+            <span>{s.name}</span>
+          </button>
+        ))}
+      </div>
+      {clear && (
+        <button type="button" className="chat-new" onClick={clear}>
+          New chat
+        </button>
+      )}
     </div>
   );
 }
@@ -104,9 +173,9 @@ export function ChatInterface({
   onSkin?: (skin: Skin) => void;
 }) {
   const [skin, setSkin] = useState<Skin>(SKINS[0]!);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const { messages, setMessages, sendMessage, regenerate, status, stop } =
+    useChat<ChatMessage>({ transport });
   const [input, setInput] = useState("");
-  const [thinking, setThinking] = useState(false);
   const thread = useRef<HTMLDivElement>(null);
   const suggestions = api.chat.getSuggestions.useQuery();
 
@@ -122,6 +191,7 @@ export function ChatInterface({
     const first = skinOf(asked ?? saved);
     setSkin(first);
     onSkin?.(first);
+    setMessages(savedThread());
     // Only the first visit to the page decides the starting look.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -136,100 +206,66 @@ export function ChatInterface({
     }
   }
 
+  const busy = status === "submitted" || status === "streaming";
+  const latest = messages.at(-1);
+  const waiting =
+    busy && !(latest?.role === "assistant" && textOf(latest).length > 0);
+
   useEffect(() => {
     const el = thread.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, thinking]);
+    if (!el) return;
+    // Follow the answer down, but never push the question it belongs to out of view.
+    const asked = [...el.querySelectorAll(".said-user")].at(-1);
+    const top = asked
+      ? asked.getBoundingClientRect().top - el.getBoundingClientRect().top
+      : Infinity;
+    el.scrollTop = Math.min(el.scrollHeight, el.scrollTop + top - 12);
+  }, [messages, waiting]);
 
-  async function ask(question: string, tool?: Tool) {
-    if (tool && email) {
+  useEffect(() => {
+    if (status === "ready" && messages.length) keep(messages);
+  }, [messages, status]);
+
+  const voice = { body: { voice: skin.id } };
+
+  function ask(question: string, form?: Form) {
+    if (busy) return;
+    if (form && email) {
+      const id = crypto.randomUUID();
       setMessages([
         ...messages,
-        { role: "user", text: question },
-        { role: "agent", text: "", tool },
+        { id, role: "user", parts: [{ type: "text", text: question }] },
+        {
+          id: `${id}-form`,
+          role: "assistant",
+          parts: [{ type: "data-form", data: form }],
+        },
       ]);
       return;
     }
-    await run(
-      question,
-      messages.filter((m) => !m.failed && !m.tool),
-    );
+    void sendMessage({ text: question }, voice);
   }
 
-  async function run(question: string, history: Message[]) {
-    const base: Message[] = [...history, { role: "user", text: question }];
-    setMessages(base);
-    setThinking(true);
-    const start = Date.now();
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: history.map(({ role, text }) => ({ role, text })),
-          userMessage: question,
-          voice: skin.id,
-        }),
-      });
-      if (!res.ok || !res.body) throw new Error("Chat request failed");
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let answer = "";
-      let tool: Tool | undefined;
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const event = JSON.parse(line.slice(6)) as StreamEvent;
-          if (event.type === "error") throw new Error("Chat stream failed");
-          if (event.type === "tool") tool = event.name;
-          if (event.type === "text") {
-            answer += event.chunk ?? "";
-            setThinking(false);
-            setMessages([...base, { role: "agent", text: answer }]);
-          }
-        }
-      }
-      const took = Math.max(1, Math.round((Date.now() - start) / 1000));
-      const reply: Message[] = answer
-        ? [{ role: "agent", text: answer, took }]
-        : [];
-      if (tool && email) reply.push({ role: "agent", text: "", tool });
-      if (!reply.length) throw new Error("Empty answer");
-      setMessages([...base, ...reply]);
-    } catch {
-      setMessages([
-        ...base,
-        { role: "agent", text: "That didn't work.", failed: true },
-      ]);
-    } finally {
-      setThinking(false);
-    }
-  }
-
-  function retry() {
-    const rest = messages.filter((m) => !m.failed && !m.tool);
-    const last = rest.pop();
-    if (last?.role === "user") void run(last.text, rest);
+  function clear() {
+    void stop();
+    setMessages([]);
+    keep([]);
   }
 
   function submit() {
     const question = input.trim();
-    if (!question || thinking) return;
+    if (!question || busy) return;
     setInput("");
-    void ask(question);
+    ask(question);
   }
 
   return (
     <div className="chat" data-skin={skin.id}>
-      <Switcher skin={skin} pick={pick} />
+      <Switcher
+        skin={skin}
+        pick={pick}
+        clear={messages.length ? clear : undefined}
+      />
       <div className="chat-head">
           <span className="chat-lights" aria-hidden="true">
             <i />
@@ -268,7 +304,7 @@ export function ChatInterface({
                 <button
                   type="button"
                   onClick={() =>
-                    void ask(s.question, (s.tool as Tool) ?? undefined)
+                    ask(s.question, (s.tool as Form) ?? undefined)
                   }
                 >
                   {s.question}
@@ -277,30 +313,56 @@ export function ChatInterface({
             ))}
           </ul>
         )}
-        {messages.map((m, i) =>
-          m.tool && email ? (
-            <Letter key={i} tool={m.tool} email={email} />
-          ) : (
-            <div className={`said said-${m.role}`} key={i}>
-              <span className="sr-only">
-                {m.role === "user" ? "You: " : "AI: "}
-              </span>
-              <Who text={m.role === "user" ? skin.you : skin.agent} />
-              <span className="said-text">{m.text}</span>
-              {m.took && skin.done && (
-                <span className="said-done" aria-hidden="true">
-                  <Lead text={skin.done.replace("{s}", String(m.took))} />
-                </span>
+        {messages.map((m) => {
+          const user = m.role === "user";
+          const text = textOf(m).trim();
+          const took = m.metadata?.took;
+          return (
+            <Fragment key={m.id}>
+              {text && (
+                <div className={`said said-${user ? "user" : "agent"}`}>
+                  <span className="sr-only">{user ? "You: " : "AI: "}</span>
+                  <Who text={user ? skin.you : skin.agent} />
+                  <span className="said-text">{text}</span>
+                  {took && skin.done && (
+                    <span className="said-done" aria-hidden="true">
+                      <Lead text={skin.done.replace("{s}", String(took))} />
+                    </span>
+                  )}
+                </div>
               )}
-              {m.failed && (
-                <button type="button" onClick={retry} disabled={thinking}>
-                  Try again
-                </button>
-              )}
-            </div>
-          ),
+              {m.parts.map((part, i) => {
+                if (part.type === "data-projects")
+                  return <Cards key={i} projects={part.data} />;
+                if (part.type === "data-form" && email)
+                  return <Letter key={i} form={part.data} email={email} />;
+                if (part.type === "data-next" && m === latest && !busy)
+                  return (
+                    <ul className="chat-start chat-next" key={i}>
+                      {part.data.map((question) => (
+                        <li key={question}>
+                          <button type="button" onClick={() => ask(question)}>
+                            {question}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                return null;
+              })}
+            </Fragment>
+          );
+        })}
+        {status === "error" && (
+          <div className="said said-agent">
+            <Who text={skin.agent} />
+            <span className="said-text">That didn&apos;t work.</span>
+            <button type="button" onClick={() => void regenerate(voice)}>
+              Try again
+            </button>
+          </div>
         )}
-        {thinking && (
+        {waiting && (
           <div className="said said-agent said-wait">
             <span className="sr-only">Thinking</span>
             <Who text={skin.agent} />
@@ -341,7 +403,7 @@ export function ChatInterface({
             }
           }}
         />
-        <button type="submit" disabled={thinking || !input.trim()}>
+        <button type="submit" disabled={busy || !input.trim()}>
           {skin.send}
         </button>
       </form>

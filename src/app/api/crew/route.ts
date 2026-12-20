@@ -91,13 +91,10 @@ export async function POST(req: Request) {
     }));
 
   try {
-    const answer = await askQuickly([
-      { role: "system", content: SYSTEM },
-      {
-        role: "user",
-        content: JSON.stringify({ moods: feelings, earlier, visitor: text }),
-      },
-    ]);
+    const answer = await askQuickly(
+      SYSTEM,
+      JSON.stringify({ moods: feelings, earlier, visitor: text }),
+    );
     const beats = toBeats(answer);
     if (!beats.length) return problem("No scene came back", 502);
     return Response.json({ beats });
