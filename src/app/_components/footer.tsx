@@ -18,6 +18,7 @@ export async function Footer({
   const cfg = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const email = cfg["contact.email"];
   const links: [string, string][] = [
+    ["CV", "/Ali-Abdullah-CV.pdf"],
     ["GitHub", cfg["contact.github"] ?? LINKS.github],
     ["LinkedIn", cfg["contact.linkedin"] ?? LINKS.linkedin],
     ["Instagram", LINKS.instagram],
