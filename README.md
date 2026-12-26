@@ -7,14 +7,14 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Live site](https://img.shields.io/badge/Live_site-ali--abdullah--seven.vercel.app-F5E000?style=flat-square)](https://ali-abdullah-seven.vercel.app)
+[![Live site](https://img.shields.io/badge/Live_site-aliabdullah.app-F5E000?style=flat-square)](https://aliabdullah.app)
 [![GitHub stars](https://img.shields.io/github/stars/AliAbdullahpgr/AliAbdullah?style=flat-square&logo=github)](https://github.com/AliAbdullahpgr/AliAbdullah/stargazers)
 
 **Personal portfolio for Ali Abdullah: AI agents, security work, projects, writing, and chat.**
 
 Founding Engineer at VieroMind. The public site is a physics-driven stage with project write-ups, a research replay, and an AI chat that can look up public facts.
 
-[Live site](https://ali-abdullah-seven.vercel.app)  •  [Overview](#overview)  •  [Screenshots](#screenshots)  •  [Features](#features)  •  [Quick Start](#quick-start)  •  [Contributing](#contributing)
+[Live site](https://aliabdullah.app)  •  [Overview](#overview)  •  [Screenshots](#screenshots)  •  [Features](#features)  •  [Quick Start](#quick-start)  •  [Contributing](#contributing)
 
 ---
 
@@ -24,7 +24,7 @@ This repository is the source for [Ali Abdullah](https://github.com/AliAbdullahp
 
 The public pages read a mix of local portfolio data and a SQLite/libSQL CMS. An authenticated dashboard edits projects, articles, site copy, chat settings, and users.
 
-The live deployment is [ali-abdullah-seven.vercel.app](https://ali-abdullah-seven.vercel.app).
+The live deployment is [aliabdullah.app](https://aliabdullah.app).
 
 ## Screenshots
 

@@ -8,14 +8,30 @@ import { Years } from "~/app/_components/years";
 import { CREW } from "~/app/_stage/agents";
 import { Banter } from "~/app/_stage/banter";
 import { Smash } from "~/app/_stage/smash";
-import { JOBS } from "~/lib/portfolio";
+import { JOBS, LINKS } from "~/lib/portfolio";
+import { SITE_URL } from "~/lib/site";
 
 export const revalidate = 3600;
 
 export default function Home() {
   const job = JOBS[0]!;
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Ali Abdullah",
+    url: SITE_URL,
+    image: `${SITE_URL}/me/ali-cutout.webp`,
+    jobTitle: job.role,
+    worksFor: { "@type": "Organization", name: job.place },
+    knowsAbout: ["AI security", "AI agents"],
+    sameAs: Object.values(LINKS),
+  };
   return (
     <Shell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+      />
       <Smash
         className="smash-hero"
         lines={["I build AI agents,", "then I break them."]}
