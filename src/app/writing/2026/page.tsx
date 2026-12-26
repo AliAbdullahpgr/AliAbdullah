@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Shell } from "~/app/_components/shell";
 import { FIVE_MODELS } from "~/lib/portfolio";
 import { Picker } from "./picker";
@@ -26,18 +25,8 @@ export const metadata = {
 
 export default function FiveModelsPage() {
   return (
-    <Shell agents={["claude", "codex"]}>
-      <article className="article five">
-        <header>
-          <Link href="/writing">All writing</Link>
-          <h1>{FIVE_MODELS.title}</h1>
-          <p className="article-lede">{FIVE_MODELS.lede}</p>
-          <p className="note">
-            The pages are as the models made them. I only updated the links.
-          </p>
-        </header>
-        <Picker />
-      </article>
+    <Shell full>
+      <Picker />
     </Shell>
   );
 }
