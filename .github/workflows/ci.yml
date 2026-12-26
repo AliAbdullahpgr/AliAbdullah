@@ -18,14 +18,15 @@ jobs:
       # Placeholder values that satisfy env.js validation at build time.
       # Real secrets are injected at deploy time, never in CI.
       SKIP_ENV_VALIDATION: "1"
-      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
+      DATABASE_URL: "file://${{ github.workspace }}/prisma/db.sqlite"
       BETTER_AUTH_SECRET: "ci-placeholder-secret-must-be-at-least-32-chars-long"
       BETTER_AUTH_URL: "http://localhost:3000"
       BETTER_AUTH_GITHUB_CLIENT_ID: "ci-placeholder"
       BETTER_AUTH_GITHUB_CLIENT_SECRET: "ci-placeholder"
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
+      COMMANDCODE_API_KEY: "ci-placeholder"
       UPSTASH_REDIS_REST_URL: "https://ci-placeholder.upstash.io"
       UPSTASH_REDIS_REST_TOKEN: "ci-placeholder"
-      GEMINI_API_KEY: "ci-placeholder"
 
     steps:
       - name: Checkout Repository
@@ -45,6 +46,9 @@ jobs:
 
       - name: Generate Prisma Client
         run: pnpm db:generate
+
+      - name: Prepare SQLite schema
+        run: pnpm db:push
 
       - name: Run TypeScript check
         run: npx tsc --noEmit

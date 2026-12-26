@@ -26,16 +26,16 @@ const REFUSED: Record<string, string> = {
 };
 
 for (const [what, sql] of Object.entries(REFUSED))
-  test(`refuses ${what}`, async () => {
+  void test(`refuses ${what}`, async () => {
     assert.ok("error" in (await queryFacts(sql)));
   });
 
-test("still has every project after the attempts above", async () => {
+void test("still has every project after the attempts above", async () => {
   const [row] = await rows("SELECT COUNT(*) AS n FROM projects WHERE size = 'main'");
   assert.equal(row?.n, 10);
 });
 
-test("joins, filters and adds up", async () => {
+void test("joins, filters and adds up", async () => {
   const python = await rows(
     "SELECT p.title FROM projects p JOIN project_technologies t ON t.project_slug = p.slug WHERE t.technology LIKE '%python%'",
   );
@@ -44,7 +44,7 @@ test("joins, filters and adds up", async () => {
   assert.ok(Number(solved?.n) >= 384);
 });
 
-test("cuts long answers instead of sending everything", async () => {
+void test("cuts long answers instead of sending everything", async () => {
   const result = await queryFacts("SELECT a.details, b.details AS other FROM projects a, projects b");
   assert.ok("rows" in result && result.cut);
   assert.ok(JSON.stringify(result.rows).length < 10_000);

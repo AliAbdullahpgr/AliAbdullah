@@ -12,8 +12,6 @@ export default tseslint.config(
       "node_modules/**",
       ".pnpm-store/**",
       "generated/**",
-      "dashboard/**",
-      "design system/**",
       "next-env.d.ts",
     ],
   },
