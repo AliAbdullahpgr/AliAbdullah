@@ -1,4 +1,4 @@
 {
   "regions": ["bom1"],
-  "ignoreCommand": "prev=\"${VERCEL_GIT_PREVIOUS_SHA:-}\"; if [ -n \"$prev\" ]; then git cat-file -e \"$prev^{commit}\" 2>/dev/null || exit 1; base=\"$prev\"; else git rev-parse --verify --quiet HEAD^ >/dev/null 2>&1 || exit 1; base=\"HEAD^\"; fi; git diff --quiet \"$base\" HEAD -- . ':!*.md' ':!docs/**' ':!screenshots/**' ':!LICENSE' ':!.github/**'; rc=$?; if [ \"$rc\" -eq 0 ]; then exit 0; else exit 1; fi"
+  "ignoreCommand": "p=${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}; git diff --quiet \"$p\" HEAD -- . ':!*.md' ':!docs/' ':!screenshots/' ':!.github/' ':!LICENSE'"
 }
