@@ -17,16 +17,16 @@ const exists = async (rel) => {
 
 // ─── Public pages fetch content from the backend CMS ───
 
-const publicPages = [
-  "src/app/page.tsx",
+const cmsPages = [
   "src/app/projects/page.tsx",
   "src/app/projects/[slug]/page.tsx",
   "src/app/writing/page.tsx",
   "src/app/writing/[slug]/page.tsx",
+  "src/app/_components/footer.tsx",
 ];
 
 test("public pages source content from the backend (~/server/public-cms)", async () => {
-  for (const file of publicPages) {
+  for (const file of cmsPages) {
     const src = await readProjectFile(file);
     assert.match(
       src,
@@ -41,12 +41,13 @@ test("public pages source content from the backend (~/server/public-cms)", async
   }
 });
 
-test("home page fetches projects, articles, and site config in parallel", async () => {
+test("home page renders the portfolio sections from local content", async () => {
   const home = await readProjectFile("src/app/page.tsx");
-  assert.match(home, /getPublicProjects/);
-  assert.match(home, /getPublicArticles/);
-  assert.match(home, /getPublicSiteConfigs/);
-  assert.match(home, /Promise\.all/);
+  assert.match(home, /WorkWall/);
+  assert.match(home, /Jobs/);
+  assert.match(home, /Years/);
+  assert.match(home, /Posts/);
+  assert.match(home, /~\/lib\/portfolio/);
 });
 
 test("detail pages fetch by slug and generateStaticParams from the CMS", async () => {
@@ -141,7 +142,7 @@ test("env.js declares all backend env vars used by the app", async () => {
 test("package.json declares the expected scripts and engines", async () => {
   const pkg = JSON.parse(await readProjectFile("package.json"));
   assert.equal(pkg.engines.node, "24.x");
-  assert.equal(pkg.scripts.build, "next build");
+  assert.equal(pkg.scripts.build, "prisma generate && next build");
   assert.equal(pkg.scripts.start, "next start");
   assert.match(pkg.scripts.typecheck, /tsc/);
   assert.ok(pkg.dependencies["@prisma/client"]);
