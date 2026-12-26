@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FIVE_MODELS } from "~/lib/portfolio";
 
 const PAGES = [
   {
@@ -9,7 +10,6 @@ const PAGES = [
     short: "GPT",
     via: "Codex",
     logo: "codex",
-    idea: "A pixel sunset over Multan, with a cat that codes.",
   },
   {
     id: "grok",
@@ -17,7 +17,6 @@ const PAGES = [
     short: "Grok",
     via: "Grok Build",
     logo: "grokbuild",
-    idea: "A workshop wall with every day of the year pinned to it.",
   },
   {
     id: "glm",
@@ -25,7 +24,6 @@ const PAGES = [
     short: "GLM",
     via: "OpenCode",
     logo: "opencode",
-    idea: "The year as a twelve-episode anime season.",
   },
   {
     id: "deepseek",
@@ -33,7 +31,6 @@ const PAGES = [
     short: "DeepSeek",
     via: "Command Code",
     logo: "commandcode",
-    idea: "A field dossier stamped “Mostly private”.",
   },
   {
     id: "opus",
@@ -41,7 +38,6 @@ const PAGES = [
     short: "Opus",
     via: "Claude Code",
     logo: "claude",
-    idea: "A shelf of pottery. Click a pot and the cat breaks it.",
   },
 ] as const;
 
@@ -54,6 +50,7 @@ const fromHash = (): Id =>
 export function Picker() {
   const [id, setId] = useState<Id>();
   const [ready, setReady] = useState<Id>();
+  const frame = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     const sync = () => setId(fromHash());
@@ -71,39 +68,47 @@ export function Picker() {
   };
 
   return (
-    <div className="five-stage">
-      <fieldset className="five-pick">
-        <legend className="sr-only">Pick a model</legend>
-        {PAGES.map((p) => (
-          <label key={p.id}>
-            <input
-              type="radio"
-              name="model"
-              value={p.id}
-              checked={page.id === p.id}
-              onChange={() => pick(p.id)}
-            />
-            <span className="five-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/2026/${p.logo}.svg`} alt="" data-logo={p.logo} />
-            </span>
-            <span className="five-name">
-              <b>{p.name}</b>
-              <b className="five-short">{p.short}</b>
-              <small>{p.via}</small>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      <div className="five-line">
-        <p aria-live="polite">{page.idea}</p>
-        <a href={src} target="_blank" rel="noopener">
-          Open full page
-        </a>
+    <div className="five">
+      {/* The page itself never scrolls, so a wheel over the bar moves the site. */}
+      <div
+        className="five-bar"
+        onWheel={(e) => frame.current?.contentWindow?.scrollBy(0, e.deltaY)}
+      >
+        <div className="five-line">
+          <h1>{FIVE_MODELS.title}</h1>
+          <p>Same notes for each. None of them saw the others.</p>
+          <a href={src} target="_blank" rel="noopener">
+            Open full page
+          </a>
+        </div>
+        <fieldset className="five-pick">
+          <legend className="sr-only">Pick a model</legend>
+          {PAGES.map((p) => (
+            <label key={p.id}>
+              <input
+                type="radio"
+                name="model"
+                value={p.id}
+                checked={page.id === p.id}
+                onChange={() => pick(p.id)}
+              />
+              <span className="five-logo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/2026/${p.logo}.svg`} alt="" data-logo={p.logo} />
+              </span>
+              <span className="five-name">
+                <b>{p.name}</b>
+                <b className="five-short">{p.short}</b>
+                <small>{p.via}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
       </div>
       {id && (
         <iframe
           key={page.id}
+          ref={frame}
           src={src}
           title={`Ali's 2026 by ${page.name}`}
           data-ready={ready === page.id}

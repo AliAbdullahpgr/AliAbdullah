@@ -30,7 +30,9 @@ export function Nav() {
             {label}
           </Link>
         ))}
-        <a href="#contact">Contact</a>
+        <a href={path === "/writing/2026" ? "/#contact" : "#contact"}>
+          Contact
+        </a>
       </nav>
     </header>
   );

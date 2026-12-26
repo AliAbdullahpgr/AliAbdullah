@@ -29,17 +29,22 @@ const brand = localFont({
 export function Shell({
   children,
   agents,
+  full = false,
 }: {
   children: ReactNode;
   agents?: AgentId[];
+  /** One screen tall with no footer, for a page whose content scrolls itself. */
+  full?: boolean;
 }) {
   return (
-    <div className={`site ${block.variable} ${text.variable} ${brand.variable}`}>
+    <div
+      className={`site ${full ? "site-full" : ""} ${block.variable} ${text.variable} ${brand.variable}`}
+    >
       <Nav />
       <main id="main" tabIndex={-1}>
         {children}
       </main>
-      <Footer agents={agents} />
+      {!full && <Footer agents={agents} />}
     </div>
   );
 }
