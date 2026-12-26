@@ -346,6 +346,14 @@ export const POSTS = [
   },
 ] as const;
 
+/** An article with its own page in src/app/writing/2026, so it isn't in the CMS. */
+export const FIVE_MODELS = {
+  slug: "2026",
+  title: "Five AIs made a page about my 2026",
+  date: "2026 · 12 · 26",
+  lede: "I gave five models the same notes about my year and asked each one for a web page. None of them saw the others. Pick one.",
+};
+
 /** Text only, described as volunteer work, with no links to the live system. */
 export const VOLUNTEER_SLUG = "raf-sp-platform";
 export const VOLUNTEER_NOTE = "Volunteer work for MNSUAM.";

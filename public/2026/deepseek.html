@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ali Abdullah, 2026: mostly private</title>
+<meta name="description" content="Ali Abdullah's 2026 in review: 3,966 contributions, 60 new repos, a quiet spring, a loud August, and a year that mostly happened in private.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3eee3;
+    --paper-deep: #eae3d3;
+    --ink: #1b1814;
+    --ink-soft: #4c453b;
+    --ink-mute: #6d6455;
+    --rule: #d5ccba;
+    --rule-strong: #b3a893;
+    --red: #b23a25;
+    --red-deep: #8f2a18;
+    --red-bright: #f08a72;
+    --yellow: #f0cf5f;
+    --paper-on-dark: #f3eee3;
+    --ink-mute-on-dark: #b8af9e;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --pad: clamp(20px, 5vw, 56px);
+    --sec-rule: 2px solid var(--ink);
+    --bar-h: 220px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.055;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection { background: var(--yellow); color: var(--ink); }
+
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a:hover { color: var(--red); text-decoration-thickness: 2px; }
+
+  :focus-visible {
+    outline: 2px dashed var(--red);
+    outline-offset: 3px;
+  }
+
+  button { font: inherit; color: inherit; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-left: var(--pad);
+    padding-right: var(--pad);
+  }
+
+  /* ---------- Cover ---------- */
+
+  .cover { padding-top: 20px; }
+
+  .topline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .masthead { padding-top: clamp(22px, 3.6vw, 40px); }
+
+  .m-name {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(3rem, 10.6vw, 9rem);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  }
+
+  .year-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px clamp(18px, 3vw, 44px);
+    margin-top: clamp(6px, 1.2vw, 14px);
+  }
+
+  .m-year {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(3.4rem, 9.6vw, 8.2rem);
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: var(--red);
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  }
+
+  .tagline {
+    margin: 0 0 0.08em;
+    max-width: 14ch;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 3.1vw, 2.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+
+  .tagline mark {
+    background: var(--yellow);
+    color: inherit;
+    padding: 0 0.06em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: start;
+    margin-top: clamp(22px, 3.6vw, 40px);
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 56ch;
+    font-size: clamp(1.05rem, 1.45vw, 1.22rem);
+    line-height: 1.5;
+  }
+
+  .lede strong { font-weight: 600; }
+
+  .roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 32px;
+    margin: 26px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .roles dt {
+    margin: 0 0 5px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+
+  .roles dd {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .roles dd strong { color: var(--ink); font-weight: 600; }
+
+  .cover-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  /* Stamps (shared) */
+  .stamp {
+    color: var(--red);
+    border: 3px solid var(--red);
+    border-radius: 6px;
+    padding: 16px 20px 14px;
+    text-align: center;
+    position: relative;
+    background: transparent;
+    mix-blend-mode: multiply;
+    opacity: 0.93;
+  }
+
+  .stamp::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid var(--red);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .stamp-small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .stamp--hero {
+    align-self: flex-end;
+    width: min(300px, 100%);
+    transform: rotate(2.4deg);
+  }
+
+  .stamp-big {
+    display: block;
+    margin: 6px 0 8px;
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(1.9rem, 2.8vw, 2.45rem);
+    line-height: 0.88;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  }
+
+  .stamp-line {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .private { width: 100%; }
+
+  .field-label {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+
+  .private-bar {
+    display: flex;
+    gap: 3px;
+    height: 22px;
+    border: 1px solid var(--ink);
+    padding: 2px;
+  }
+
+  .private-bar .seg-private { flex: 3592; background: var(--ink); }
+  .private-bar .seg-visible { flex: 374; background: var(--yellow); }
+
+  .private-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .private-labels b { font-weight: 600; }
+
+  .private-caption {
+    margin: 10px 0 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(24px, 4vw, 44px);
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: var(--sec-rule);
+  }
+
+  .fact {
+    padding: 14px 0 16px 20px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .fact:first-child { border-left: 0; padding-left: 0; }
+
+  .fact b {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: clamp(1.7rem, 3vw, 2.55rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fact span {
+    display: block;
+    margin-top: 7px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Sections ---------- */
+
+  .section { margin-top: clamp(60px, 8.5vw, 108px); }
+
+  .sec-head {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: 12px;
+    border-top: var(--sec-rule);
+    padding-top: 16px;
+  }
+
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red);
+    padding-top: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .sec-head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 0;
+  }
+
+  .sec-lede {
+    grid-column: 2;
+    margin: 14px 0 0;
+    max-width: 64ch;
+    font-size: 1rem;
+    line-height: 1.58;
+    color: var(--ink-soft);
+  }
+
+  .sub-head {
+    margin: 0 0 14px;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  /* ---------- Chart ---------- */
+
+  .chart-block { margin-top: clamp(22px, 3.4vw, 36px); }
+
+  .chart-hint {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--ink-mute);
+    margin-bottom: 8px;
+    text-align: right;
+  }
+
+  .chart-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+
+  .chart-inner { min-width: 680px; }
+
+  .chart-frame {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .y-axis {
+    position: relative;
+    height: var(--bar-h);
+  }
+
+  .y-axis span {
+    position: absolute;
+    right: 0;
+    transform: translateY(50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-mute);
+    line-height: 1;
+  }
+
+  .plot { min-width: 0; }
+
+  .plot-annot {
+    position: relative;
+    height: 22px;
+  }
+
+  .annot {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .annot-jul {
+    transform: translateX(-100%);
+    color: var(--ink-soft);
+    font-weight: 500;
+    padding-right: 7px;
+  }
+
+  .annot-end { transform: none; right: 0; color: var(--red); }
+
+  .bar-area {
+    position: relative;
+    height: var(--bar-h);
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed var(--rule);
+    pointer-events: none;
+  }
+
+  .gridline:last-of-type { border-top-style: solid; border-top-color: var(--ink); }
+
+  .divider {
+    position: absolute;
+    top: -4px;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed var(--ink-mute);
+    pointer-events: none;
+  }
+
+  .bars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .bars rect { fill: var(--ink); }
+  .bars rect.zero { fill: var(--rule-strong); }
+  .bars rect.sel { fill: var(--red); }
+
+  .cursor {
+    position: absolute;
+    top: -4px;
+    bottom: -5px;
+    width: 0;
+    border-left: 1px solid var(--red);
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  .cursor::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+
+  .months-wrap { margin-left: 38px; }
+
+  .months {
+    display: grid;
+    grid-template-columns: 31fr 28fr 31fr 30fr 31fr 30fr 31fr 31fr 30fr 31fr 30fr 26fr;
+  }
+
+  .month-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--ink);
+    padding: 7px 0 4px 2px;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.15;
+    color: var(--ink-soft);
+    transition: color 0.18s ease-out, background-color 0.18s ease-out;
+  }
+
+  .month-btn .m-name { display: block; font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  .month-btn .m-total { display: block; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--ink); margin-top: 1px; transition: color 0.18s ease-out; }
+  .month-btn:hover { background: rgba(240, 207, 95, 0.45); }
+  .month-btn.current { color: var(--red); border-top: 2px solid var(--red); padding-top: 6px; }
+  .month-btn.current .m-total { color: var(--red); }
+
+  .readout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.55fr) minmax(0, 1.1fr);
+    margin-top: 22px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .ro-cell {
+    padding: 14px 18px 16px;
+    border-left: 1px solid var(--rule);
+    min-width: 0;
+  }
+
+  .ro-cell:first-child { border-left: 0; padding-left: 0; }
+
+  .ro-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 5px;
+  }
+
+  .ro-date {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  .ro-year {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-mute);
+    letter-spacing: 0.06em;
+    vertical-align: 0.35em;
+    margin-left: 3px;
+  }
+
+  .ro-count {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(2rem, 3.4vw, 2.9rem);
+    line-height: 0.95;
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  }
+
+  .ro-note {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    padding-top: 4px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .play-btn {
+    appearance: none;
+    flex: none;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.18s ease-out, color 0.18s ease-out;
+  }
+
+  .play-btn:hover { background: var(--red); border-color: var(--red); }
+
+  input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
+
+  .signal-notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: clamp(24px, 5vw, 64px);
+    margin-top: clamp(28px, 4vw, 44px);
+    align-items: start;
+  }
+
+  .half-row {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr) 58px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .half-label { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+  .half-bar { height: 14px; background: var(--paper-deep); border: 1px solid var(--rule-strong); }
+  .half-bar i { display: block; height: 100%; background: var(--ink-soft); }
+  .half-bar i.hot { background: var(--red); }
+  .half-val { font-family: var(--mono); font-size: 12.5px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .note {
+    margin: 12px 0 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    max-width: 58ch;
+  }
+
+  .peaks ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .peaks li { border-top: 1px solid var(--rule); }
+  .peaks li:last-child { border-bottom: 1px solid var(--rule); }
+
+  .peak-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 2px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.18s ease-out;
+  }
+
+  .peak-btn:hover { background: rgba(240, 207, 95, 0.45); }
+
+  .peak-num {
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--red);
+    width: 2.2ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .peak-date { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+
+  .peak-tag {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+
+  /* ---------- Week ---------- */
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: end;
+    margin-top: clamp(24px, 4vw, 40px);
+  }
+
+  .week-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(8px, 2vw, 22px);
+    align-items: stretch;
+  }
+
+  .day-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .day-count {
+    margin-top: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day-col.hot .day-count { color: var(--red); font-weight: 600; }
+
+  .day-track {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .day-track i {
+    display: block;
+    width: 100%;
+    background: var(--ink);
+  }
+
+  .day-col.hot .day-track i { background: var(--red); }
+
+  .day-name {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .day-col.hot .day-name { color: var(--red); }
+
+  .day-flag {
+    display: block;
+    height: 15px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--red);
+    font-weight: 500;
+    margin-top: 1px;
+    visibility: hidden;
+  }
+
+  .day-col.hot .day-flag { visibility: visible; }
+
+  .streak { padding-bottom: 4px; }
+
+  .streak-big {
+    margin: 0 0 16px;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .streak-38 {
+    font-weight: 900;
+    font-size: clamp(3.6rem, 7vw, 5.4rem);
+    line-height: 0.8;
+    color: var(--red);
+    letter-spacing: -0.04em;
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  }
+
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 14px;
+    padding: 6px 0 4px;
+    max-width: 420px;
+  }
+
+  .tally-group {
+    position: relative;
+    display: flex;
+    gap: 5px;
+    height: 36px;
+    align-items: stretch;
+    padding: 0 2px;
+  }
+
+  .tally-group i {
+    display: block;
+    width: 2px;
+    background: var(--ink);
+    transform: rotate(var(--r, 0deg));
+  }
+
+  .tally-group i.last { background: var(--red); width: 3px; }
+
+  .tally-group b {
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: 50%;
+    height: 2px;
+    background: var(--ink);
+    transform: rotate(-26deg);
+    pointer-events: none;
+  }
+
+  .streak-note {
+    margin: 14px 0 0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Log + languages ---------- */
+
+  .langs { margin-top: clamp(24px, 4vw, 38px); }
+
+  .lang-bar {
+    display: flex;
+    gap: 2px;
+    height: 28px;
+    background: var(--paper-deep);
+    border: 1px solid var(--ink);
+    padding: 3px;
+  }
+
+  .lang-bar i { display: block; height: 100%; }
+
+  .lang-legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 12px 0 0;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+
+  .lang-legend li { display: inline-flex; align-items: center; gap: 7px; }
+  .lang-legend b { color: var(--ink); font-weight: 600; }
+
+  .sw {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1px solid rgba(27, 24, 20, 0.25);
+  }
+
+  .log-list {
+    list-style: none;
+    margin: clamp(28px, 4.5vw, 48px) 0 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 44px;
+    column-gap: 16px;
+    padding: clamp(16px, 2.4vw, 22px) 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .entry-time {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-family: var(--mono);
+  }
+
+  .entry-idx {
+    font-size: 10px;
+    color: var(--ink-mute);
+    letter-spacing: 0.06em;
+  }
+
+  .entry-time time {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    transition: color 0.18s ease-out;
+  }
+
+  .entry:hover .entry-time time { color: var(--red); }
+
+  .entry-body h3 {
+    margin: 0 0 4px;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .entry-body p {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .entry-body em { font-style: italic; }
+
+  .entry-flag {
+    justify-self: end;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--red);
+    white-space: nowrap;
+    padding-top: 6px;
+  }
+
+  /* ---------- Wins ---------- */
+
+  .stamps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 4vw, 52px);
+    margin-top: clamp(28px, 4.5vw, 48px);
+    padding: 6px 0 14px;
+    align-items: start;
+  }
+
+  .stamp--win {
+    padding: 24px 20px 22px;
+    width: 100%;
+  }
+
+  .stamp--a { transform: rotate(-1.7deg); }
+  .stamp--b { transform: rotate(1.2deg) translateY(10px); }
+  .stamp--c { transform: rotate(-0.9deg); }
+
+  .stamp-rank {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(2.8rem, 5.4vw, 4.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    margin: 6px 0 10px;
+    font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 1;
+  }
+
+  .stamp-title {
+    margin: 0;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(0.92rem, 1.3vw, 1.05rem);
+    line-height: 1.3;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+  }
+
+  .stamp-sub {
+    margin: 8px 0 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  /* ---------- Footer ---------- */
+
+  .colophon {
+    margin-top: clamp(64px, 9vw, 112px);
+    background: var(--ink);
+    color: var(--paper-on-dark);
+    padding: clamp(48px, 7vw, 80px) 0 28px;
+  }
+
+  .foot-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .foot-quote-row {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(16px, 3vw, 32px);
+  }
+
+  .cat {
+    width: clamp(92px, 12vw, 140px);
+    height: auto;
+    flex: none;
+    color: var(--paper-on-dark);
+    --cat-red: var(--red-bright);
+    --cat-tag: var(--yellow);
+  }
+
+  .colophon .field-label { color: var(--ink-mute-on-dark); }
+
+  .foot-quote {
+    margin: 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 3vw, 2.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    max-width: 18ch;
+  }
+
+  .foot-links h2 {
+    margin: 0 0 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute-on-dark);
+  }
+
+  .foot-links ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .foot-links li { border-top: 1px solid rgba(243, 238, 227, 0.22); }
+  .foot-links li:last-child { border-bottom: 1px solid rgba(243, 238, 227, 0.22); }
+
+  .foot-links a {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    transition: color 0.18s ease-out, padding-left 0.18s ease-out;
+  }
+
+  .foot-links a span {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .foot-links a:hover { color: var(--yellow); padding-left: 6px; }
+
+  .colophon :focus-visible { outline-color: var(--yellow); }
+
+  .foot-base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: clamp(40px, 6vw, 64px);
+    padding-top: 16px;
+    border-top: 1px solid rgba(243, 238, 227, 0.22);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--ink-mute-on-dark);
+  }
+
+  /* ---------- Entrance motion ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--d, 0ms);
+    }
+
+    @keyframes rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bars rect {
+      transform: scaleY(0);
+      transform-origin: bottom center;
+      transform-box: fill-box;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .plot.in .bars rect { transform: scaleY(1); }
+
+    .month-btn, .peak-btn, .play-btn, .entry-time time, .foot-links a { transition-duration: 0.18s; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ---------- Responsive ---------- */
+
+  @media (max-width: 900px) {
+    .intro { grid-template-columns: 1fr; gap: 30px; }
+    .cover-aside { max-width: 460px; }
+    .stamp--hero { align-self: flex-start; }
+    .week-grid { grid-template-columns: 1fr; align-items: start; }
+    .signal-notes { grid-template-columns: 1fr; }
+    .stamps { gap: 26px; }
+  }
+
+  @media (max-width: 760px) {
+    .stamps { grid-template-columns: 1fr; max-width: 380px; margin-left: auto; margin-right: auto; }
+    .stamp--b { transform: rotate(1.2deg); }
+    .stamp--a, .stamp--c { transform: rotate(-1.5deg); }
+    .foot-grid { grid-template-columns: 1fr; }
+    .entry { grid-template-columns: 74px minmax(0, 1fr); }
+    .entry-flag { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    :root { --bar-h: 168px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .fact { padding: 12px 0 13px 14px; }
+    .fact:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .fact:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .roles { grid-template-columns: 1fr; gap: 16px; }
+    .sec-head { grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; padding-top: 12px; }
+    .sec-num { font-size: 11px; padding-top: 6px; }
+    .readout { grid-template-columns: 1fr 1.3fr; }
+    .ro-cell { padding: 12px 12px 13px; }
+    .ro-cell:first-child { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-bottom: 1px solid var(--rule); }
+    .ro-cell:nth-child(2) { border-left: 0; padding-left: 0; }
+    .ro-note-cell { border-left: 1px solid var(--rule) !important; border-top: 0; padding-left: 12px !important; }
+    .chart-hint { text-align: left; }
+    .chart-scroll { overflow-x: visible; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+    .chart-inner { min-width: 0; }
+    .chart-frame { grid-template-columns: 22px minmax(0, 1fr); column-gap: 4px; }
+    .y-axis span { font-size: 8.5px; }
+    .annot { font-size: 8.5px; }
+    .annot-extra { display: none; }
+    .annot-jul { padding-right: 4px; }
+    .months-wrap { margin-left: 26px; }
+    .month-btn { padding: 5px 0 3px 1px; }
+    .month-btn .m-name { font-size: 8px; letter-spacing: 0; }
+    .month-btn .m-total { font-size: 9.5px; }
+    .month-btn.current { padding-top: 4px; }
+    .half-row { grid-template-columns: 96px minmax(0, 1fr) 52px; gap: 10px; }
+    .day-track { height: 150px; }
+    .tally { gap: 10px 9px; max-width: none; }
+    .tally-group { gap: 4px; }
+    .foot-quote-row { flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
+    .foot-quote { max-width: none; }
+    .topline { font-size: 9.5px; letter-spacing: 0.08em; }
+    .masthead { padding-top: 22px; }
+    .controls { gap: 10px; }
+    .signal-notes { margin-top: 26px; }
+  }
+
+  @media (max-width: 360px) {
+    .tally { gap: 10px 5px; }
+    .tally-group { gap: 3px; padding: 0 1px; }
+    .ro-label { letter-spacing: 0.08em; }
+    .annot { font-size: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="cover" id="top">
+    <div class="topline rise" style="--d:0ms">
+      <span>Ali Abdullah</span>
+      <span>Multan, Pakistan</span>
+      <span>2026 · Jan 1 to Dec 26</span>
+    </div>
+
+    <div class="masthead">
+      <h1 class="m-name rise" style="--d:60ms">Ali Abdullah</h1>
+      <div class="year-row">
+        <span class="m-year rise" style="--d:140ms" aria-hidden="true">2026</span>
+        <p class="tagline rise" style="--d:220ms">I build AI agents, then I <mark>break them.</mark></p>
+      </div>
+    </div>
+
+    <div class="intro">
+      <div class="intro-left rise" style="--d:300ms">
+        <p class="lede">Ali Abdullah's 2026, told in days and new repos. <strong>3,966 contributions</strong> across 290 of the year's 360 days, most of them where you can't see them, and a year that saved about 80% of its activity for after July 1.</p>
+        <dl class="roles">
+          <div>
+            <dt>Work</dt>
+            <dd>Founding Engineer at <strong>VieroMind</strong>, a mental health platform. Full-time and remote since October 2025.</dd>
+          </div>
+          <div>
+            <dt>Study</dt>
+            <dd>Computer Science at <strong>MNS University of Agriculture, Multan</strong>.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="cover-aside rise" style="--d:380ms">
+        <div class="stamp stamp--hero" role="img" aria-label="Stamp: 2026, mostly private. 3,592 of 3,966 contributions, 90.6 percent.">
+          <span class="stamp-small">2026 · GitHub record</span>
+          <span class="stamp-big">Mostly<br>private</span>
+          <span class="stamp-line">3,592 of 3,966 contributions · 90.6%</span>
+        </div>
+
+        <div class="private">
+          <p class="field-label">Where the contributions lived</p>
+          <div class="private-bar" role="img" aria-label="3,592 contributions were in private repos; 374 were visible (non-private).">
+            <span class="seg-private"></span>
+            <span class="seg-visible"></span>
+          </div>
+          <div class="private-labels" aria-hidden="true">
+            <span><b>3,592</b> private</span>
+            <span><b>374</b> visible</span>
+          </div>
+          <p class="private-caption">90.6% of the year's contributions happened in private repos. The visible (non-private) activity includes 33 pull requests.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="facts rise" style="--d:460ms">
+      <div class="fact"><b>3,966</b><span>contributions</span></div>
+      <div class="fact"><b>290</b><span>active days of 360</span></div>
+      <div class="fact"><b>60</b><span>new repos on GitHub</span></div>
+      <div class="fact"><b>33</b><span>visible pull requests</span></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ 01 SIGNAL ============ -->
+    <section class="section" id="signal" aria-labelledby="h-signal">
+      <header class="sec-head">
+        <span class="sec-num" aria-hidden="true">01</span>
+        <h2 id="h-signal">The year, day by day</h2>
+        <p class="sec-lede">Every day from January 1 to December 26, one mark per day. The first half made 799 contributions. The second half made 3,167, about 80% of the year. August alone (781) nearly matched January through June.</p>
+      </header>
+
+      <div class="chart-block">
+        <p class="chart-hint" aria-hidden="true">Drag across the chart, or use the slider, to read any day</p>
+
+        <div class="chart-scroll">
+          <div class="chart-inner">
+            <div class="chart-frame">
+              <div class="y-axis" aria-hidden="true">
+                <span style="bottom:88.89%">80</span>
+                <span style="bottom:66.67%">60</span>
+                <span style="bottom:44.44%">40</span>
+                <span style="bottom:22.22%">20</span>
+                <span style="bottom:0%">0</span>
+              </div>
+              <div class="plot" id="plot">
+                <div class="plot-annot" aria-hidden="true">
+                  <span class="annot annot-jul" style="left:50.28%">Jul 1<span class="annot-extra">: second half begins</span></span>
+                  <span class="annot" style="left:63.75%">Aug 18: 86</span>
+                  <span class="annot annot-end">Dec 26: 81<span class="annot-extra"> (today)</span></span>
+                </div>
+                <div class="bar-area" id="barArea">
+                  <div class="gridline" style="bottom:88.89%"></div>
+                  <div class="gridline" style="bottom:66.67%"></div>
+                  <div class="gridline" style="bottom:44.44%"></div>
+                  <div class="gridline" style="bottom:22.22%"></div>
+                  <div class="gridline" style="bottom:0"></div>
+                  <div class="divider" style="left:50.28%"></div>
+                  <svg id="bars" class="bars" viewBox="0 0 720 200" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true" focusable="false"></svg>
+                  <div class="cursor" id="cursor" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="months-wrap">
+              <div class="months" id="months" role="group" aria-label="Jump to a month's biggest day"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout" id="readout">
+          <div class="ro-cell">
+            <span class="ro-label">Selected day</span>
+            <p class="ro-date"><span id="ro-wd">Tuesday</span>, <span id="ro-date">August 18</span><span class="ro-year">2026</span></p>
+          </div>
+          <div class="ro-cell">
+            <span class="ro-label">Contributions</span>
+            <p class="ro-count" id="ro-count">86</p>
+          </div>
+          <div class="ro-cell ro-note-cell">
+            <span class="ro-label">Log</span>
+            <p class="ro-note" id="ro-note">Biggest day of 2026</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="play-btn" id="playBtn">Play the year</button>
+          <label class="sr-only" for="daySlider">Scrub through the days of 2026</label>
+          <input type="range" id="daySlider" min="0" max="359" step="1" value="229">
+        </div>
+        <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="signal-notes">
+        <div class="halves">
+          <h3 class="sub-head">First half vs second half</h3>
+          <div class="half-row">
+            <span class="half-label">Jan 1 – Jun 30</span>
+            <div class="half-bar"><i style="width:25.2%"></i></div>
+            <span class="half-val">799</span>
+          </div>
+          <div class="half-row">
+            <span class="half-label">Jul 1 – Dec 26</span>
+            <div class="half-bar"><i class="hot" style="width:100%"></i></div>
+            <span class="half-val">3,167</span>
+          </div>
+          <p class="note">About 80% of the year came after July 1. August alone had 781 contributions, nearly matching all of January through June.</p>
+        </div>
+
+        <div class="peaks">
+          <h3 class="sub-head">Biggest days</h3>
+          <ul>
+            <li>
+              <button type="button" class="peak-btn" data-date="2026-08-18">
+                <span class="peak-num">86</span><span class="peak-date">Aug 18</span><span class="peak-tag">biggest</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="peak-btn" data-date="2026-09-03">
+                <span class="peak-num">83</span><span class="peak-date">Sep 3</span><span class="peak-tag">second</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="peak-btn" data-date="2026-12-26">
+                <span class="peak-num">81</span><span class="peak-date">Dec 26</span><span class="peak-tag">today</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 WEEK ============ -->
+    <section class="section" id="week" aria-labelledby="h-week">
+      <header class="sec-head">
+        <span class="sec-num" aria-hidden="true">02</span>
+        <h2 id="h-week">The shape of a week</h2>
+        <p class="sec-lede">All 3,966 contributions, sorted by weekday. Friday is the busiest day with 741. Sunday is the quietest with 362.</p>
+      </header>
+
+      <div class="week-grid">
+        <div class="week-chart" role="img" aria-label="Contributions by weekday: Monday 509, Tuesday 563, Wednesday 635, Thursday 531, Friday 741, Saturday 625, Sunday 362. Friday is the busiest.">
+          <div class="day-col">
+            <span class="day-count">509</span>
+            <div class="day-track"><i style="height:68.7%"></i></div>
+            <span class="day-name">Mon</span>
+            <span class="day-flag" aria-hidden="true">&nbsp;</span>
+          </div>
+          <div class="day-col">
+            <span class="day-count">563</span>
+            <div class="day-track"><i style="height:76%"></i></div>
+            <span class="day-name">Tue</span>
+            <span class="day-flag" aria-hidden="true">&nbsp;</span>
+          </div>
+          <div class="day-col">
+            <span class="day-count">635</span>
+            <div class="day-track"><i style="height:85.7%"></i></div>
+            <span class="day-name">Wed</span>
+            <span class="day-flag" aria-hidden="true">&nbsp;</span>
+          </div>
+          <div class="day-col">
+            <span class="day-count">531</span>
+            <div class="day-track"><i style="height:71.7%"></i></div>
+            <span class="day-name">Thu</span>
+            <span class="day-flag" aria-hidden="true">&nbsp;</span>
+          </div>
+          <div class="day-col hot">
+            <span class="day-count">741</span>
+            <div class="day-track"><i style="height:100%"></i></div>
+            <span class="day-name">Fri</span>
+            <span class="day-flag">busiest</span>
+          </div>
+          <div class="day-col">
+            <span class="day-count">625</span>
+            <div class="day-track"><i style="height:84.3%"></i></div>
+            <span class="day-name">Sat</span>
+            <span class="day-flag" aria-hidden="true">&nbsp;</span>
+          </div>
+          <div class="day-col">
+            <span class="day-count">362</span>
+            <div class="day-track"><i style="height:48.9%"></i></div>
+            <span class="day-name">Sun</span>
+            <span class="day-flag" aria-hidden="true">&nbsp;</span>
+          </div>
+        </div>
+
+        <div class="streak">
+          <p class="field-label">Longest streak</p>
+          <p class="streak-big"><span class="streak-38">38</span> days in a row</p>
+          <div class="tally" id="tally" aria-hidden="true"></div>
+          <p class="streak-note">November 4 to December 11, 2026</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 LOG ============ -->
+    <section class="section" id="log" aria-labelledby="h-log">
+      <header class="sec-head">
+        <span class="sec-num" aria-hidden="true">03</span>
+        <h2 id="h-log">What got built</h2>
+        <p class="sec-lede">60 new non-fork repos on GitHub in 2026: 15 public and 45 private. Some were older work uploaded in a batch on December 2, so these are new repos on GitHub, not all projects built this year. Below: what the 60 are made of, then the ones the year is known for, dated by when their repos were created.</p>
+      </header>
+
+      <div class="langs">
+        <h3 class="sub-head">Main language of the 60 new repos</h3>
+        <div class="lang-bar" role="img" aria-label="Main languages of the 60 new repos: TypeScript 37, JavaScript 11, no main language 4, HTML 4, Shell 1, Rust 1, Wolfram Language 1, C# 1.">
+          <i style="flex:37; background: var(--red)"></i>
+          <i style="flex:11; background: var(--ink)"></i>
+          <i style="flex:4; background: #6c6354"></i>
+          <i style="flex:4; background: #4c453b"></i>
+          <i style="flex:1; background: #8a8172; min-width: 6px"></i>
+          <i style="flex:1; background: #a79c88; min-width: 6px"></i>
+          <i style="flex:1; background: #c2b7a3; min-width: 6px"></i>
+          <i style="flex:1; background: #d8cfbc; min-width: 6px"></i>
+        </div>
+        <ul class="lang-legend">
+          <li><span class="sw" style="background: var(--red)"></span>TypeScript <b>37</b></li>
+          <li><span class="sw" style="background: var(--ink)"></span>JavaScript <b>11</b></li>
+          <li><span class="sw" style="background: #6c6354"></span>No main language <b>4</b></li>
+          <li><span class="sw" style="background: #4c453b"></span>HTML <b>4</b></li>
+          <li><span class="sw" style="background: #8a8172"></span>Shell <b>1</b></li>
+          <li><span class="sw" style="background: #a79c88"></span>Rust <b>1</b></li>
+          <li><span class="sw" style="background: #c2b7a3"></span>Wolfram Language <b>1</b></li>
+          <li><span class="sw" style="background: #d8cfbc"></span>C# <b>1</b></li>
+        </ul>
+      </div>
+
+      <ol class="log-list">
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">01</span><time datetime="2026-01-13">Jan 13</time></div>
+          <div class="entry-body">
+            <h3>Hash &amp; Crack</h3>
+            <p>Interactive lessons on hashing, salts and how passwords get cracked.</p>
+          </div>
+          <span class="entry-flag">Security</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">02</span><time datetime="2026-01-24">Jan 24</time></div>
+          <div class="entry-body">
+            <h3>Commit Reviewer</h3>
+            <p>CLI that reviews a git diff with Claude Code before you push.</p>
+          </div>
+          <span class="entry-flag">Tooling</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">03</span><time datetime="2026-01-25">Jan 25</time></div>
+          <div class="entry-body">
+            <h3>ClipRust</h3>
+            <p>Searchable clipboard manager for Windows, in Rust.</p>
+          </div>
+          <span class="entry-flag">Rust</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">04</span><time datetime="2026-01-25">Jan 25</time></div>
+          <div class="entry-body">
+            <h3>Hifazat AI</h3>
+            <p>Health record app with AI risk checks for diabetes and high blood pressure.</p>
+          </div>
+          <span class="entry-flag">Health</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">05</span><time datetime="2026-03-08">Mar 8</time></div>
+          <div class="entry-body">
+            <h3>Motorcycle courier website</h3>
+            <p>A website for a motorcycle courier business in Istanbul. Weekend volunteer work.</p>
+          </div>
+          <span class="entry-flag">Volunteer</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">06</span><time datetime="2026-03-12">Mar 12</time></div>
+          <div class="entry-body">
+            <h3>Fantasy Tower Defense</h3>
+            <p>Painterly 3D browser game; defend the palace across floating battlefields.</p>
+          </div>
+          <span class="entry-flag">Game</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">07</span><time datetime="2026-04-29">Apr 29</time></div>
+          <div class="entry-body">
+            <h3>MaslaSolve</h3>
+            <p>Report potholes, garbage and other city problems in Lahore, with AI sorting for city staff.</p>
+          </div>
+          <span class="entry-flag">Civic</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">08</span><time datetime="2026-05-12">May 12</time></div>
+          <div class="entry-body">
+            <h3><a href="https://aliabdullah.app" target="_blank" rel="noopener noreferrer">Portfolio site</a></h3>
+            <p>Ali's portfolio site, at aliabdullah.app.</p>
+          </div>
+          <span class="entry-flag">Site</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">09</span><time datetime="2026-05-22">May 22</time></div>
+          <div class="entry-body">
+            <h3>Focus Forest</h3>
+            <p>Pomodoro timer that grows a tree for each focus session.</p>
+          </div>
+          <span class="entry-flag">Timer</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">10</span><time datetime="2026-09-18">Sep 18</time></div>
+          <div class="entry-body">
+            <h3>Bas Click Karo</h3>
+            <p>A Pakistani mohalla you can click around in, built in two hours at a GDG Live Pakistan event. Its tagline: “Internet pe aaye ho. Ab kuch kaam ka mat karna.”</p>
+          </div>
+          <span class="entry-flag">Event</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">11</span><time datetime="2026-10-26">Oct 26</time></div>
+          <div class="entry-body">
+            <h3>SkillWeave</h3>
+            <p>A map of 228 skills that shows what to learn next.</p>
+          </div>
+          <span class="entry-flag">Map</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">12</span><time datetime="2026-10-31">Oct 31</time></div>
+          <div class="entry-body">
+            <h3>Code Muhafiz</h3>
+            <p>Muhafiz means guardian. Scans a project for poisoned and vulnerable packages and explains what it finds.</p>
+          </div>
+          <span class="entry-flag">Security</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">13</span><time datetime="2026-11-14">Nov 14</time></div>
+          <div class="entry-body">
+            <h3>SPHEREx Drift</h3>
+            <p>NASA Space Apps 2026 entry; spots moving objects in infrared sky images.</p>
+          </div>
+          <span class="entry-flag">Space</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">14</span><time datetime="2026-12-19">Dec 19</time></div>
+          <div class="entry-body">
+            <h3>NSCT Prompt Practice</h3>
+            <p>Timed practice for the NSCT 2027 prompt-writing test. Unofficial.</p>
+          </div>
+          <span class="entry-flag">Practice</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">15</span><time datetime="2026-12-19">Dec 19</time></div>
+          <div class="entry-body">
+            <h3>Pentas AI</h3>
+            <p>Final-year project: a security agent with a Kali Linux specialist crew and a policy gateway that can refuse a tool call.</p>
+          </div>
+          <span class="entry-flag">Final year</span>
+        </li>
+        <li class="entry">
+          <div class="entry-time"><span class="entry-idx">16</span><time datetime="2026-12">December</time></div>
+          <div class="entry-body">
+            <h3>Blame Laundering</h3>
+            <p>A research report with Apart Research on whether a monitor can tell who actually caused an incident.</p>
+          </div>
+          <span class="entry-flag">Research</span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ 04 WINS ============ -->
+    <section class="section" id="wins" aria-labelledby="h-wins">
+      <header class="sec-head">
+        <span class="sec-num" aria-hidden="true">04</span>
+        <h2 id="h-wins">Three wins</h2>
+        <p class="sec-lede">Three results from 2026. The exact dates are unknown; the finishes are not.</p>
+      </header>
+
+      <div class="stamps">
+        <article class="stamp stamp--win stamp--a">
+          <span class="stamp-small">Ranked</span>
+          <span class="stamp-rank">№ 1</span>
+          <p class="stamp-title">Digital Pakistan Cybersecurity Hackathon Workshop 2026</p>
+        </article>
+        <article class="stamp stamp--win stamp--b">
+          <span class="stamp-small">Online qualifier</span>
+          <span class="stamp-rank">2nd</span>
+          <p class="stamp-title">Digital Pakistan Cybersecurity Hackathon</p>
+          <p class="stamp-sub">Nationwide · with team Sohan Halwa</p>
+        </article>
+        <article class="stamp stamp--win stamp--c">
+          <span class="stamp-small">Placed</span>
+          <span class="stamp-rank">2nd</span>
+          <p class="stamp-title">GDG Chai &amp; Code 2026</p>
+          <p class="stamp-sub">with Bas Click Karo</p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-quote-row">
+        <svg class="cat" viewBox="0 0 180 150" aria-hidden="true" focusable="false">
+          <path d="M112 122 C146 130 162 104 144 88 C136 81 125 87 129 97" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+          <path d="M54 140 C47 110 58 82 86 82 C114 82 125 110 119 140 Z" fill="currentColor"/>
+          <circle cx="86" cy="60" r="27" fill="currentColor"/>
+          <path d="M62 47 L64 15 L85 36 Z" fill="currentColor"/>
+          <path d="M110 47 L108 15 L87 36 Z" fill="currentColor"/>
+          <path d="M64 84 Q86 96 108 84" fill="none" stroke="var(--cat-red)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="86" cy="95" r="5.5" fill="var(--cat-tag)"/>
+          <path d="M72 58 q5 5 10 0" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M90 58 q5 5 10 0" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M83 66 h6 l-3 4 z" fill="var(--ink)"/>
+          <path d="M76 121 V138 M96 121 V138" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M69 70 L46 64 M69 74 L47 78 M103 70 L126 64 M103 74 L125 78" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <p class="field-label">In Ali's words</p>
+          <blockquote class="foot-quote">“I love anime, cats, and building stuff. Mostly cats.”</blockquote>
+        </div>
+      </div>
+
+      <div class="foot-links">
+        <h2>Find Ali</h2>
+        <ul>
+          <li><a href="https://github.com/AliAbdullahpgr" target="_blank" rel="noopener noreferrer"><span>GitHub</span> AliAbdullahpgr</a></li>
+          <li><a href="https://x.com/ali_breaks_ai" target="_blank" rel="noopener noreferrer"><span>X</span> @ali_breaks_ai</a></li>
+          <li><a href="https://aliabdullah.app" target="_blank" rel="noopener noreferrer"><span>Portfolio</span> ali-abdullah-seven</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <span>Contributions and repo data: GitHub, Jan 1 to Dec 26, 2026</span>
+      <span>I build AI agents, then I break them.</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding: 16px 24px; background: #f0cf5f; color: #1b1814; font-family: monospace; margin: 0;">The day-by-day chart needs JavaScript. Everything else on this page works without it.</p>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var DAILY = [6,2,2,0,2,2,6,5,4,0,0,5,6,2,1,0,1,5,4,2,6,2,6,12,7,1,0,3,0,16,1,4,1,5,8,4,20,0,4,11,5,9,2,12,17,10,6,21,12,0,9,16,22,9,13,14,2,10,22,0,4,2,14,7,16,0,2,11,3,3,9,9,1,0,0,1,0,0,0,1,0,0,3,1,4,3,0,5,13,7,0,3,0,3,0,1,0,2,0,0,3,0,0,3,3,5,0,0,0,4,5,7,2,13,1,9,7,2,4,1,1,5,1,5,0,4,2,8,3,0,0,2,2,17,10,0,2,9,2,2,9,25,3,0,7,7,3,0,4,0,3,0,0,0,2,1,0,0,2,2,3,1,20,2,0,7,0,7,3,6,1,6,10,2,0,0,0,0,0,1,13,2,5,1,0,3,0,0,5,4,0,24,14,2,5,7,8,4,12,3,12,0,8,2,4,6,13,15,9,7,1,6,3,2,5,13,0,7,26,21,27,66,4,59,3,25,21,25,4,86,62,43,49,22,15,37,23,0,30,58,12,0,33,24,22,83,43,0,0,1,15,44,43,30,5,0,26,2,0,13,26,14,0,14,0,19,0,24,14,3,23,48,31,49,45,0,28,2,46,28,23,50,31,26,24,4,49,6,45,1,19,37,12,1,34,11,15,4,14,33,17,18,0,35,0,4,0,40,4,8,4,3,20,30,27,18,35,9,12,2,2,5,16,22,65,14,7,39,16,1,7,47,24,17,23,32,16,11,31,3,6,4,3,3,2,0,0,3,8,28,10,0,58,44,15,25,8,4,14,81];
+
+  var N = DAILY.length;
+  var YEAR = 2026;
+  var MAX_SCALE = 90;
+  var MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WD_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  var EVENTS = {
+    '2026-01-13': 'Hash & Crack created',
+    '2026-01-24': 'Commit Reviewer created',
+    '2026-01-25': 'ClipRust and Hifazat AI created',
+    '2026-03-08': 'Motorcycle courier website for Istanbul made (weekend volunteer work)',
+    '2026-03-12': 'Fantasy Tower Defense created',
+    '2026-04-29': 'MaslaSolve created',
+    '2026-05-12': 'Portfolio site created',
+    '2026-05-22': 'Focus Forest created',
+    '2026-09-18': 'Bas Click Karo created in two hours at a GDG Live Pakistan event',
+    '2026-10-26': 'SkillWeave created',
+    '2026-10-31': 'Code Muhafiz created',
+    '2026-11-14': 'SPHEREx Drift created, a NASA Space Apps 2026 entry',
+    '2026-12-02': 'Older work uploaded to GitHub in a batch',
+    '2026-12-11': 'Day 38: the year\u2019s longest streak ends',
+    '2026-12-19': 'NSCT Prompt Practice and Pentas AI created'
+  };
+
+  var days = [];
+  for (var i = 0; i < N; i++) {
+    var d = new Date(Date.UTC(YEAR, 0, 1 + i));
+    var iso = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+    days.push({
+      i: i,
+      count: DAILY[i],
+      iso: iso,
+      month: d.getUTCMonth(),
+      dom: d.getUTCDate(),
+      wd: d.getUTCDay()
+    });
+  }
+
+  var indexByIso = {};
+  days.forEach(function (day) { indexByIso[day.iso] = day.i; });
+
+  var rankByIndex = {};
+  days.slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 3).forEach(function (day, k) {
+    rankByIndex[day.i] = k + 1;
+  });
+  var RANK_TEXT = ['Biggest day of 2026', '2nd-biggest day of 2026', '3rd-biggest day of 2026'];
+
+  function noteFor(day) {
+    var parts = [];
+    if (day.iso === '2026-12-26') parts.push('Today');
+    if (rankByIndex[day.i]) parts.push(RANK_TEXT[rankByIndex[day.i] - 1]);
+    if (EVENTS[day.iso]) parts.push(EVENTS[day.iso]);
+    if (!parts.length) parts.push(day.count === 0 ? 'No contributions on this day.' : 'Nothing else logged for this day.');
+    return parts.join(' \u00b7 ');
+  }
+
+  /* ---------- Render bars ---------- */
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var VB_W = 720;
+  var VB_H = 200;
+  var step = VB_W / N;
+  var barW = 1.45;
+  var svg = document.getElementById('bars');
+  var frag = document.createDocumentFragment();
+  var rects = [];
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (var j = 0; j < N; j++) {
+    var v = DAILY[j];
+    var h = v === 0 ? 1 : Math.max(2, (v / MAX_SCALE) * VB_H);
+    var r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', (j * step + (step - barW) / 2).toFixed(2));
+    r.setAttribute('y', (VB_H - h).toFixed(2));
+    r.setAttribute('width', barW.toFixed(2));
+    r.setAttribute('height', h.toFixed(2));
+    r.setAttribute('class', v === 0 ? 'bar zero' : 'bar');
+    if (!reduceMotion) r.style.transitionDelay = Math.round(j * 1.1) + 'ms';
+    frag.appendChild(r);
+    rects.push(r);
+  }
+  svg.appendChild(frag);
+
+  /* ---------- Month buttons ---------- */
+
+  var monthsWrap = document.getElementById('months');
+  var monthBtns = [];
+  var monthStats = [];
+  for (var m = 0; m < 12; m++) {
+    var mDays = days.filter(function (day) { return day.month === m; });
+    var total = mDays.reduce(function (sum, day) { return sum + day.count; }, 0);
+    var peak = mDays.reduce(function (best, day) { return day.count > best.count ? day : best; }, mDays[0]);
+    monthStats.push({ total: total, peak: peak, days: mDays.length });
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'month-btn';
+    btn.dataset.day = peak.i;
+    btn.setAttribute('aria-label', 'Jump to ' + MONTHS_FULL[m] + ': biggest day ' + MONTHS_SHORT[m] + ' ' + peak.dom + ', ' + peak.count + ' contributions. Month total ' + total + '.');
+    btn.innerHTML = '<span class="m-name">' + MONTHS_SHORT[m] + '</span><span class="m-total">' + total + '</span>';
+    btn.addEventListener('click', function () {
+      stopPlay();
+      setDay(Number(this.dataset.day));
+    });
+    monthsWrap.appendChild(btn);
+    monthBtns.push(btn);
+  }
+
+  /* ---------- Selection state ---------- */
+
+  var slider = document.getElementById('daySlider');
+  var roWd = document.getElementById('ro-wd');
+  var roDate = document.getElementById('ro-date');
+  var roCount = document.getElementById('ro-count');
+  var roNote = document.getElementById('ro-note');
+  var cursor = document.getElementById('cursor');
+  var liveStatus = document.getElementById('liveStatus');
+  var barArea = document.getElementById('barArea');
+  var plot = document.getElementById('plot');
+  var current = -1;
+
+  function setDay(i) {
+    i = Math.max(0, Math.min(N - 1, i | 0));
+    if (i === current) return;
+    if (current >= 0 && rects[current]) rects[current].classList.remove('sel');
+    current = i;
+    rects[i].classList.add('sel');
+
+    cursor.style.left = (((i + 0.5) / N) * 100).toFixed(3) + '%';
+    slider.value = String(i);
+
+    var day = days[i];
+    roWd.textContent = WD_LONG[day.wd];
+    roDate.textContent = MONTHS_FULL[day.month] + ' ' + day.dom;
+    roCount.textContent = String(day.count);
+    roNote.textContent = noteFor(day);
+    slider.setAttribute('aria-valuetext', MONTHS_FULL[day.month] + ' ' + day.dom + ', ' + day.count + ' contributions');
+    if (liveStatus) liveStatus.textContent = WD_LONG[day.wd] + ', ' + MONTHS_FULL[day.month] + ' ' + day.dom + ': ' + day.count + ' contributions. ' + noteFor(day);
+
+    for (var k = 0; k < monthBtns.length; k++) {
+      monthBtns[k].classList.toggle('current', k === day.month);
+    }
+  }
+
+  function indexFromX(clientX) {
+    var rect = barArea.getBoundingClientRect();
+    var t = (clientX - rect.left) / rect.width;
+    t = Math.max(0, Math.min(1, t));
+    return Math.min(N - 1, Math.floor(t * N));
+  }
+
+  barArea.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' || e.buttons > 0) {
+      setDay(indexFromX(e.clientX));
+    }
+  });
+
+  barArea.addEventListener('pointerdown', function (e) {
+    stopPlay();
+    setDay(indexFromX(e.clientX));
+    if (barArea.setPointerCapture) {
+      try { barArea.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    e.preventDefault();
+  });
+
+  slider.addEventListener('input', function () {
+    stopPlay();
+    setDay(Number(slider.value));
+  });
+
+  var peakBtns = document.querySelectorAll('.peak-btn');
+  for (var p = 0; p < peakBtns.length; p++) {
+    peakBtns[p].addEventListener('click', function () {
+      stopPlay();
+      var idx = indexByIso[this.dataset.date];
+      if (typeof idx === 'number') setDay(idx);
+    });
+  }
+
+  /* ---------- Playback ---------- */
+
+  var playBtn = document.getElementById('playBtn');
+  var playTimer = null;
+
+  function stopPlay() {
+    if (playTimer !== null) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    playBtn.textContent = 'Play the year';
+    playBtn.setAttribute('aria-label', 'Play through the days of 2026');
+  }
+
+  playBtn.addEventListener('click', function () {
+    if (playTimer !== null) {
+      stopPlay();
+      return;
+    }
+    var start = current;
+    if (start >= N - 1) {
+      start = 0;
+      setDay(0);
+    }
+    playBtn.textContent = 'Pause';
+    playBtn.setAttribute('aria-label', 'Pause playback');
+    playTimer = setInterval(function () {
+      if (current >= N - 1) {
+        stopPlay();
+        return;
+      }
+      setDay(current + 1);
+    }, 28);
+  });
+
+  /* ---------- Tally marks ---------- */
+
+  var tally = document.getElementById('tally');
+  if (tally) {
+    var html = '';
+    for (var g = 0; g < 8; g++) {
+      var marks = g < 7 ? 5 : 3;
+      html += '<span class="tally-group">';
+      for (var t = 0; t < marks; t++) {
+        var idx = g * 5 + t;
+        var rot = t % 2 ? 2 : -1.5;
+        html += '<i' + (idx === 37 ? ' class="last"' : '') + ' style="--r:' + rot + 'deg"></i>';
+      }
+      if (marks === 5) html += '<b></b>';
+      html += '</span>';
+    }
+    tally.innerHTML = html;
+  }
+
+  /* ---------- Initial state + reveal ---------- */
+
+  setDay(indexByIso['2026-08-18']);
+
+  function reveal() { plot.classList.add('in'); }
+
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    reveal();
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          reveal();
+          io.disconnect();
+        }
+      });
+    }, { threshold: 0.15 });
+    io.observe(plot);
+  }
+})();
+</script>
+</body>
+</html>

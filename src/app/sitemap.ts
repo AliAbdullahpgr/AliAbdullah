@@ -1,5 +1,5 @@
 import { type MetadataRoute } from "next";
-import { WORK } from "~/lib/portfolio";
+import { FIVE_MODELS, WORK } from "~/lib/portfolio";
 import { SITE_URL } from "~/lib/site";
 import { getPublicArticles, getPublicProjects } from "~/server/public-cms";
 
@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cms = new Set(projects.map((p) => p.slug));
 
   return [
-    ...["", "/projects", "/writing", "/chat"].map((path) => ({
+    ...["", "/projects", "/writing", `/writing/${FIVE_MODELS.slug}`, "/chat"].map((path) => ({
       url: `${SITE_URL}${path}`,
     })),
     ...WORK.filter((w) => !cms.has(w.slug)).map((w) => ({
