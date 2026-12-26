@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 
 import { env } from "~/env";
+import { SITE_URL } from "~/lib/site";
 import { db } from "~/server/db";
 
 export const auth = betterAuth({
@@ -10,6 +11,7 @@ export const auth = betterAuth({
   baseURL:
     env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   trustedOrigins: [
+    SITE_URL,
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://168.144.125.13:3000",
