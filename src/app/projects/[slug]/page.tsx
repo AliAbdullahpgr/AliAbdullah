@@ -58,7 +58,7 @@ async function load(slug: string): Promise<View | null> {
       ...local,
       context: volunteer ? VOLUNTEER_NOTE : local.context,
       shots: volunteer ? [] : shots,
-      gallery: volunteer ? [] : gallery,
+      gallery,
       live: volunteer ? undefined : (local.live ?? cms?.liveUrl ?? undefined),
       repo: volunteer ? undefined : (local.repo ?? cms?.githubUrl ?? undefined),
     };

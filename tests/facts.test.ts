@@ -35,6 +35,15 @@ void test("still has every project after the attempts above", async () => {
   assert.equal(row?.n, 11);
 });
 
+void test("keeps RAF-SP links hidden in chat facts", async () => {
+  const [row] = await rows(
+    "SELECT context, live_url, repo_url FROM projects WHERE slug = 'raf-sp-platform'",
+  );
+  assert.equal(row?.context, "Volunteer work for MNSUAM.");
+  assert.equal(row?.live_url, null);
+  assert.equal(row?.repo_url, null);
+});
+
 void test("joins, filters and adds up", async () => {
   const python = await rows(
     "SELECT p.title FROM projects p JOIN project_technologies t ON t.project_slug = p.slug WHERE t.technology LIKE '%python%'",

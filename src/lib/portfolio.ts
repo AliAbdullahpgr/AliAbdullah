@@ -556,6 +556,13 @@ export const WORK: Work[] = [
     ],
     stack: ["Next.js 16", "React 19", "TypeScript", "Prisma", "PostgreSQL"],
     shots: [],
+    gallery: [
+      readme("raf-sp-platform/01-landing", "RAF-SP landing page"),
+      readme("raf-sp-platform/04-login", "RAF-SP login screen"),
+      readme("raf-sp-platform/05-mri-dashboard", "MRI department asset dashboard"),
+      readme("raf-sp-platform/06-requests", "Department resource requests"),
+      readme("raf-sp-platform/07-super-admin", "Super admin command center"),
+    ],
   },
   {
     slug: "hisaabscore",
@@ -727,7 +734,7 @@ export const FIVE_MODELS = {
   lede: "I gave five models the same notes about my year and asked each one for a web page. None of them saw the others. Pick one.",
 };
 
-/** Text only, described as volunteer work, with no links to the live system. */
+/** Described as volunteer work, with screenshots and no links to the live system. */
 export const VOLUNTEER_SLUG = "raf-sp-platform";
 export const VOLUNTEER_NOTE = "Volunteer work for MNSUAM.";
 
