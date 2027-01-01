@@ -66,9 +66,9 @@ export const PROJECT_SEO: Record<
       "Spot things that move in infrared pictures of the sky. Stars stay put. Anything that moves or changes brightness stands out, and you can draw its trail.",
   },
   skillweave: {
-    title: "SkillWeave — 228 skills drawn as a game skill tree",
+    title: "SkillWeave — 227 skills drawn as a game skill tree",
     description:
-      "228 skills on one map, drawn like a game's skill tree. Rate what you know from one to five stars and the map unlocks what makes sense to learn next.",
+      "227 rateable skills on one map, drawn like a game's skill tree. Rate what you know from one to five stars and the map unlocks what makes sense to learn next.",
   },
   "bas-click-karo": {
     title: "Bas Click Karo — a Pakistani mohalla you can click",
@@ -83,7 +83,17 @@ export const PROJECT_SEO: Record<
   "hash-and-crack": {
     title: "Hash and Crack — password hashing lessons in a browser",
     description:
-      "Interactive lessons on how passwords get cracked, and what salt does. Hash something with MD5, SHA-256, bcrypt or Argon2id and change how slow it is.",
+      "Interactive lessons on how passwords get cracked, and what salt does. Hash something with MD5, SHA-1, SHA-256, bcrypt or Argon2id and change how slow it is.",
+  },
+  "raf-sp-platform": {
+    title: "RAF-SP Platform — agriculture assets across South Punjab",
+    description:
+      "Regional Agriculture Facilities for South Punjab. Departments record assets and staffing, provincial admins review the picture, and heads borrow resources.",
+  },
+  hisaabscore: {
+    title: "HisaabScore — alternative credit scoring from transactions",
+    description:
+      "Alternative credit scoring for freelancers, gig workers and informal merchants, built from bills and everyday transactions, with PDF reports and finance chat.",
   },
 };
 

@@ -11,7 +11,7 @@ import {
   YEARS,
 } from "~/lib/portfolio";
 import { getAllSolved } from "~/server/codolio";
-import { getPublicArticles, getPublicProjectBySlug } from "~/server/public-cms";
+import { getPublicArticles } from "~/server/public-cms";
 
 /**
  * Everything the chat may look up, and nothing else. The tables live in memory
@@ -121,8 +121,7 @@ export const JOB_LINES = JOBS.map(
 ).join("\n");
 
 async function build() {
-  const [volunteer, solved, articles] = await Promise.all([
-    getPublicProjectBySlug(VOLUNTEER_SLUG),
+  const [solved, articles] = await Promise.all([
     getAllSolved(),
     getPublicArticles(),
   ]);
@@ -137,37 +136,22 @@ async function build() {
   };
 
   fill("projects", [
-    ...WORK.map((w) => [
-      w.slug,
-      w.title,
-      w.line,
-      w.context ?? null,
-      w.body.map((b) => `${b.heading}: ${b.text}`).join("\n"),
-      w.stack.join(", "),
-      "main",
-      w.live ?? null,
-      w.repo ?? null,
-    ]),
-    ...(volunteer
-      ? [
-          [
-            volunteer.slug,
-            volunteer.title,
-            volunteer.lede,
-            VOLUNTEER_NOTE,
-            plainText(
-              [
-                volunteer.desc,
-                ...volunteer.sections.map((s) => `${s.heading}: ${s.content}`),
-              ].join("\n"),
-            ),
-            (volunteer.stack as unknown as string[]).join(", "),
-            "main",
-            null,
-            null,
-          ],
-        ]
-      : []),
+    ...WORK.map((w) => {
+      const volunteer = w.slug === VOLUNTEER_SLUG;
+      return [
+        w.slug,
+        w.title,
+        w.line,
+        volunteer ? VOLUNTEER_NOTE : (w.context ?? null),
+        volunteer
+          ? (w.body[0]?.text ?? w.line)
+          : w.body.map((b) => `${b.heading}: ${b.text}`).join("\n"),
+        w.stack.join(", "),
+        "main",
+        volunteer ? null : (w.live ?? null),
+        volunteer ? null : (w.repo ?? null),
+      ];
+    }),
     ...SMALLER.map((p) => [
       p.repo.toLowerCase(),
       p.name,

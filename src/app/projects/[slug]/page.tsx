@@ -25,11 +25,30 @@ interface View extends Omit<Work, "shots"> {
   shots: { src: string; alt: string; w?: number; h?: number }[];
 }
 
-/** The CMS wins on text and links; local screenshots and notes fill the gaps. */
+/**
+ * Local README detail wins where it exists; the CMS fills in screenshots and
+ * carries projects that only live there.
+ */
 async function load(slug: string): Promise<View | null> {
   const local = WORK.find((w) => w.slug === slug);
   const cms = await getPublicProjectBySlug(slug);
-  if (!cms) return local ?? null;
+  if (local) {
+    const volunteer = slug === VOLUNTEER_SLUG;
+    return {
+      ...local,
+      context: volunteer ? VOLUNTEER_NOTE : local.context,
+      shots: volunteer
+        ? []
+        : local.shots.length
+          ? local.shots
+          : cms?.image
+            ? [{ src: cms.image, alt: `${local.title} screenshot` }]
+            : [],
+      live: volunteer ? undefined : (local.live ?? cms?.liveUrl ?? undefined),
+      repo: volunteer ? undefined : (local.repo ?? cms?.githubUrl ?? undefined),
+    };
+  }
+  if (!cms) return null;
   const volunteer = slug === VOLUNTEER_SLUG;
   // Only the short summary: the long sections describe the live system.
   const sections = (volunteer ? [] : (cms.sections ?? [])).map((s) => ({
@@ -39,21 +58,20 @@ async function load(slug: string): Promise<View | null> {
   return {
     slug,
     title: cms.title,
-    line: local?.line ?? cms.lede,
-    context: volunteer ? VOLUNTEER_NOTE : local?.context,
+    line: cms.lede,
+    context: volunteer ? VOLUNTEER_NOTE : undefined,
     body: [
       { heading: "What it does", text: cms.desc },
-      ...(sections.length ? sections : (local?.body.slice(1) ?? [])),
+      ...(sections.length ? sections : []),
     ],
     stack: cms.stack as unknown as string[],
-    live: volunteer ? undefined : (cms.liveUrl ?? local?.live),
-    repo: volunteer ? undefined : (cms.githubUrl ?? local?.repo),
+    live: volunteer ? undefined : (cms.liveUrl ?? undefined),
+    repo: volunteer ? undefined : (cms.githubUrl ?? undefined),
     shots: volunteer
       ? []
-      : (local?.shots ??
-        (cms.image
-          ? [{ src: cms.image, alt: `${cms.title} screenshot` }]
-          : [])),
+      : cms.image
+        ? [{ src: cms.image, alt: `${cms.title} screenshot` }]
+        : [],
   };
 }
 

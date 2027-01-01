@@ -25,20 +25,28 @@ export const metadata = pageMetadata({
 
 export default async function ProjectsPage() {
   const cms = await getPublicProjects();
+  const cmsBySlug = new Map(cms.map((p) => [p.slug, p]));
   const known = new Set(WORK.map((w) => w.slug));
   const rows = [
-    ...WORK.map((w) => ({
-      slug: w.slug,
-      title: w.title,
-      line: w.line,
-      note: w.context,
-      image: w.shots[0]?.src,
-      alt: w.shots[0]?.alt ?? w.title,
-      w: w.shots[0]?.w ?? 1600,
-      h: w.shots[0]?.h ?? 1000,
-      tall: (w.shots[0]?.h ?? 0) > (w.shots[0]?.w ?? 0),
-      live: w.live,
-    })),
+    ...WORK.map((w) => {
+      const shot = w.shots[0];
+      const volunteer = w.slug === VOLUNTEER_SLUG;
+      const image = volunteer
+        ? undefined
+        : (shot?.src ?? cmsBySlug.get(w.slug)?.image ?? undefined);
+      return {
+        slug: w.slug,
+        title: w.title,
+        line: w.line,
+        note: w.context,
+        image,
+        alt: shot?.alt ?? w.title,
+        w: shot?.w ?? 1600,
+        h: shot?.h ?? 1000,
+        tall: (shot?.h ?? 0) > (shot?.w ?? 0),
+        live: volunteer ? undefined : w.live,
+      };
+    }),
     ...cms
       .filter((p) => !known.has(p.slug))
       .map((p) => {
