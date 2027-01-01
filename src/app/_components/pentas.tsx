@@ -1,8 +1,15 @@
+import dynamic from "next/dynamic";
 import localFont from "next/font/local";
 import Link from "next/link";
-import { Bench, Kit } from "~/app/_stage/bench";
-import { Circuit } from "~/app/_stage/circuit";
+import { Kit } from "~/app/_stage/kit";
 import { WORK } from "~/lib/portfolio";
+
+const Bench = dynamic(() =>
+  import("~/app/_stage/bench").then((mod) => mod.Bench),
+);
+const Circuit = dynamic(() =>
+  import("~/app/_stage/circuit").then((mod) => mod.Circuit),
+);
 
 // Pentas has its own brand, so its section brings its own type.
 const archivo = localFont({
@@ -10,12 +17,14 @@ const archivo = localFont({
   weight: "100 900",
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   variable: "--archivo",
+  display: "swap",
   preload: false,
 });
 const jetbrains = localFont({
   src: "../../fonts/jetbrains.woff2",
   weight: "100 800",
   variable: "--jetbrains",
+  display: "swap",
   preload: false,
 });
 

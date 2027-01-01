@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd, breadcrumbs } from "~/app/_components/json-ld";
 import { Markdown } from "~/app/_components/markdown";
 import { Shell } from "~/app/_components/shell";
+import { Shot } from "~/app/_components/shot";
 import { Hang } from "~/app/_stage/hang";
 import { Smash } from "~/app/_stage/smash";
 import {
@@ -10,6 +12,8 @@ import {
   WORK,
   type Work,
 } from "~/lib/portfolio";
+import { PROJECT_SEO, pageMetadata, seoDescription, seoTitle } from "~/lib/seo";
+import { SITE_URL } from "~/lib/site";
 import { getPublicProjectBySlug, getPublicProjects } from "~/server/public-cms";
 
 export const preferredRegion = "bom1";
@@ -69,12 +73,31 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Params) {
-  const project = await load((await params).slug);
-  if (!project) return { title: "Not found" };
-  return {
-    title: `${project.title} — Ali Abdullah`,
-    description: project.line,
-  };
+  const slug = (await params).slug;
+  const project = await load(slug);
+  if (!project) return { title: "Not found", robots: { index: false } };
+  const known = PROJECT_SEO[slug];
+  const image = project.shots[0]
+    ? {
+        url: project.shots[0].src,
+        width: project.shots[0].w,
+        height: project.shots[0].h,
+        alt: project.shots[0].alt,
+      }
+    : undefined;
+  return pageMetadata({
+    title: known?.title ?? seoTitle(project.title, "project"),
+    description:
+      known?.description ??
+      seoDescription(
+        project.line,
+        project.context,
+        project.body[0]?.text,
+        project.title,
+      ),
+    path: `/projects/${slug}`,
+    image,
+  });
 }
 
 export default async function ProjectPage({ params }: Params) {
@@ -88,9 +111,36 @@ export default async function ProjectPage({ params }: Params) {
     project.shots.every((s) => (s.h ?? 0) > (s.w ?? 0));
   const words = project.title.split(" ");
   const longest = Math.max(...words.map((w) => w.length), 1);
+  const image = project.shots[0]?.src
+    ? `${project.shots[0].src.startsWith("http") ? "" : SITE_URL}${project.shots[0].src}`
+    : undefined;
 
   return (
     <Shell agents={["command", "claude"]}>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          name: project.title,
+          description: project.line,
+          url: `${SITE_URL}/projects/${slug}`,
+          image,
+          author: {
+            "@type": "Person",
+            name: "Ali Abdullah",
+            url: `${SITE_URL}/`,
+          },
+          codeRepository: project.repo,
+          programmingLanguage: project.stack,
+        }}
+      />
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Home", path: "/" },
+          { name: "Work", path: "/projects" },
+          { name: project.title, path: `/projects/${slug}` },
+        ])}
+      />
       <Smash
         className={`smash-page ${longest > 7 ? "smash-long" : ""}`}
         longest={longest}
@@ -126,28 +176,27 @@ export default async function ProjectPage({ params }: Params) {
         {tall ? (
           <Hang strap={50} className="two">
             {project.shots.map((s) => (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
+              <Shot
                 key={s.src}
                 src={s.src}
                 alt={s.alt}
-                width={s.w}
-                height={s.h}
-                draggable={false}
+                width={s.w ?? 780}
+                height={s.h ?? 1500}
+                sizes="(max-width: 700px) 100vw, 40vw"
               />
             ))}
           </Hang>
         ) : (
           <div className="project-shots">
-            {project.shots.map((s) => (
+            {project.shots.map((s, i) => (
               <Hang strap={50} key={s.src}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Shot
                   src={s.src}
                   alt={s.alt}
-                  width={s.w}
-                  height={s.h}
-                  draggable={false}
+                  width={s.w ?? 1600}
+                  height={s.h ?? 1000}
+                  sizes="(max-width: 700px) 100vw, 80vw"
+                  priority={i === 0}
                 />
               </Hang>
             ))}
@@ -162,6 +211,11 @@ export default async function ProjectPage({ params }: Params) {
             </section>
           ))}
           <p className="stack">{project.stack.join(", ")}</p>
+          <p>
+            <Link href="/projects">All projects</Link>
+            {" · "}
+            <Link href="/writing">Writing</Link>
+          </p>
         </div>
       </section>
       <Link className="next" href={`/projects/${next.slug}`}>

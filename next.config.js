@@ -13,7 +13,12 @@ const config = {
     remotePatterns: [
       { protocol: "https", hostname: "utfs.io" },
       { protocol: "https", hostname: "uploadthing.com" },
+      { protocol: "https", hostname: "*.ufs.sh" },
     ],
+    minimumCacheTTL: 86400,
+  },
+  async redirects() {
+    return [{ source: "/index", destination: "/", permanent: true }];
   },
   async headers() {
     return [
@@ -38,7 +43,8 @@ const config = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+            value:
+              "camera=(), microphone=(), geolocation=(), browsing-topics=()",
           },
           {
             key: "X-XSS-Protection",
@@ -47,7 +53,17 @@ const config = {
           {
             // Note: Update this CSP depending on specific external resources required
             key: "Content-Security-Policy",
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:;",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:;",
+          },
+        ],
+      },
+      {
+        source: "/:file(.*\\.(?:webp|jpg|jpeg|png|svg|ico|pdf|txt|woff2))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
@@ -60,7 +76,8 @@ const config = {
           { key: "X-Robots-Tag", value: "noindex" },
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'self';",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'self';",
           },
         ],
       },

@@ -13,8 +13,6 @@ import {
   Globe,
   Lightbulb,
   LoaderCircle,
-  LockKeyhole,
-  Network,
   ShieldCheck,
   SquareTerminal,
   X,
@@ -132,7 +130,10 @@ function Specialist({ item }: { item: Extract<Item, { kind: "spec" }> }) {
         {item.steps.map((s, i) => {
           const Icon = STEP_ICON[s.kind];
           return (
-            <li key={s.text} data-now={!item.done && i === item.steps.length - 1}>
+            <li
+              key={s.text}
+              data-now={!item.done && i === item.steps.length - 1}
+            >
               <Icon aria-hidden="true" />
               {s.text}
             </li>
@@ -292,11 +293,7 @@ export function Bench() {
     const cmd = input.value.trim();
     input.value = "";
     if (cmd === "clear") return setLines([]);
-    setLines((all) => [
-      ...all,
-      { cmd },
-      ...typed(cmd).map((out) => ({ out })),
-    ]);
+    setLines((all) => [...all, { cmd }, ...typed(cmd).map((out) => ({ out }))]);
   };
 
   return (
@@ -306,7 +303,13 @@ export function Bench() {
           <b>Chat</b>
           <small>{SITE}</small>
         </header>
-        <div className="pt-talk" ref={talk} role="log" tabIndex={0} aria-label="Pentas chat">
+        <div
+          className="pt-talk"
+          ref={talk}
+          role="log"
+          tabIndex={0}
+          aria-label="Pentas chat"
+        >
           {items.map((item, i) => {
             if (item.kind === "think") return <Think item={item} key={i} />;
             if (item.kind === "tool") return <Tool item={item} key={i} />;
@@ -346,7 +349,9 @@ export function Bench() {
           ref={screen}
           onClick={(e) => {
             if (getSelection()?.toString()) return;
-            e.currentTarget.querySelector("input")?.focus({ preventScroll: true });
+            e.currentTarget
+              .querySelector("input")
+              ?.focus({ preventScroll: true });
           }}
         >
           {lines.map((l, i) =>
@@ -387,60 +392,5 @@ export function Bench() {
         </div>
       </div>
     </div>
-  );
-}
-
-const KIT: [string, [string, LucideIcon | keyof typeof BRANDS | null][]][] = [
-  [
-    "Its own checks",
-    [
-      ["security_headers", null],
-      ["tls_certificate", null],
-      ["cookie_flags", null],
-      ["dns_email", null],
-      ["tech_fingerprint", null],
-      ["exposed_paths", null],
-    ],
-  ],
-  [
-    "In the sandbox",
-    [
-      ["openssl", LockKeyhole],
-      ["curl", "curl"],
-      ["dig", Network],
-      ["python", "python"],
-      ["browser", Globe],
-    ],
-  ],
-  [
-    "Off by default",
-    [
-      ["nmap", null],
-      ["nuclei", null],
-      ["sqlmap", null],
-    ],
-  ],
-];
-
-/** What the agent can reach for, set like the spec plate on a machine. */
-export function Kit() {
-  return (
-    <dl className="pt-kit">
-      {KIT.map(([title, tools]) => (
-        <div key={title}>
-          <dt>{title}</dt>
-          {tools.map(([name, Icon]) => (
-            <dd key={name}>
-              {typeof Icon === "string" ? (
-                <Brand name={Icon} />
-              ) : (
-                Icon && <Icon aria-hidden="true" />
-              )}
-              {name}
-            </dd>
-          ))}
-        </div>
-      ))}
-    </dl>
   );
 }

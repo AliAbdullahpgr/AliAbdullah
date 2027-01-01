@@ -1,3 +1,4 @@
+import { Shot } from "~/app/_components/shot";
 import { Hang } from "~/app/_stage/hang";
 import { JOBS } from "~/lib/portfolio";
 
@@ -24,14 +25,12 @@ export function Jobs() {
                 <p>{job.line}</p>
                 <div className="pass-foot">
                   <p className="pass-when">{job.when}</p>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Shot
                     src={job.logo.src}
                     alt=""
                     width={job.logo.w}
                     height={job.logo.h}
-                    loading="lazy"
-                    draggable={false}
+                    sizes="160px"
                   />
                 </div>
               </div>

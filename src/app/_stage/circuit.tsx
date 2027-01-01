@@ -150,7 +150,6 @@ export function Circuit() {
           <button
             type="button"
             className="bait"
-            aria-label="Switch to the other lie and use it"
             onClick={() => {
               setLie(lie ? 0 : 1);
               setArmed(true);

@@ -1,8 +1,13 @@
 import Link from "next/link";
+import { type Metadata } from "next";
 import { Shell } from "~/app/_components/shell";
 import { Smash } from "~/app/_stage/smash";
 
-export const metadata = { title: "Not found — Ali Abdullah" };
+export const metadata: Metadata = {
+  title: "Not found — Ali Abdullah",
+  description: "Nothing lives at this address.",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

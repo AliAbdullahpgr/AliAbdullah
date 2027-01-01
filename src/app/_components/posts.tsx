@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Shot } from "~/app/_components/shot";
 import { Hang } from "~/app/_stage/hang";
 import { LINKS, POSTS } from "~/lib/portfolio";
 
@@ -9,14 +10,12 @@ export function PostRow() {
         <li key={p.href}>
           <Hang strap={56}>
             <a href={p.href} target="_blank" rel="noopener noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Shot
                 src={p.img}
                 alt={`Instagram post: ${p.title}`}
                 width={1080}
                 height={1350}
-                loading="lazy"
-                draggable={false}
+                sizes="(max-width: 700px) 100vw, 33vw"
               />
             </a>
           </Hang>

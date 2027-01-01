@@ -1,7 +1,10 @@
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import { Shot } from "~/app/_components/shot";
 import { Hang } from "~/app/_stage/hang";
-import { Fake } from "~/app/_stage/fake";
 import { WORK, type Work } from "~/lib/portfolio";
+
+const Fake = dynamic(() => import("~/app/_stage/fake").then((mod) => mod.Fake));
 
 const pick = (slug: string) => WORK.find((w) => w.slug === slug)!;
 
@@ -41,15 +44,13 @@ function Hung({
           aria-hidden="true"
         >
           {work.shots.map((s) => (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
+            <Shot
               key={s.src}
               src={s.src}
               alt=""
               width={s.w}
               height={s.h}
-              loading="lazy"
-              draggable={false}
+              sizes="(max-width: 700px) 100vw, 50vw"
             />
           ))}
         </Link>
