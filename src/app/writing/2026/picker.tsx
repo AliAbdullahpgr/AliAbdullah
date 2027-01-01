@@ -48,7 +48,7 @@ const fromHash = (): Id =>
 
 /** The hash holds the choice, so /writing/2026#opus opens on Opus. */
 export function Picker() {
-  const [id, setId] = useState<Id>();
+  const [id, setId] = useState<Id>(PAGES[0].id);
   const [ready, setReady] = useState<Id>();
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -76,7 +76,7 @@ export function Picker() {
       >
         <div className="five-line">
           <h1>{FIVE_MODELS.title}</h1>
-          <p>Same notes for each. None of them saw the others.</p>
+          <p>{FIVE_MODELS.lede}</p>
           <a href={src} target="_blank" rel="noopener">
             Open full page
           </a>
@@ -105,16 +105,14 @@ export function Picker() {
           ))}
         </fieldset>
       </div>
-      {id && (
-        <iframe
-          key={page.id}
-          ref={frame}
-          src={src}
-          title={`Ali's 2026 by ${page.name}`}
-          data-ready={ready === page.id}
-          onLoad={() => setReady(page.id)}
-        />
-      )}
+      <iframe
+        key={page.id}
+        ref={frame}
+        src={src}
+        title={`Ali's 2026 by ${page.name}`}
+        data-ready={ready === page.id}
+        onLoad={() => setReady(page.id)}
+      />
     </div>
   );
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -20,7 +18,9 @@ export function Markdown({
     <div className="md">
       <ReactMarkdown
         urlTransform={link}
-        remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw]}
+      >
         {children}
       </ReactMarkdown>
     </div>

@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { JsonLd, breadcrumbs } from "~/app/_components/json-ld";
 import { Shell } from "~/app/_components/shell";
+import { Shot } from "~/app/_components/shot";
 import { Hang } from "~/app/_stage/hang";
 import { Smash } from "~/app/_stage/smash";
 import {
@@ -9,16 +11,17 @@ import {
   VOLUNTEER_SLUG,
   WORK,
 } from "~/lib/portfolio";
+import { PAGE_SEO, pageMetadata } from "~/lib/seo";
 import { getPublicProjects } from "~/server/public-cms";
 
 export const preferredRegion = "bom1";
 export const revalidate = 3600;
 
-export const metadata = {
-  title: "Work — Ali Abdullah",
-  description:
-    "Things Ali Abdullah has built: AI tools, security tools and a street you can click on.",
-};
+export const metadata = pageMetadata({
+  title: PAGE_SEO.projects.title,
+  description: PAGE_SEO.projects.description,
+  path: PAGE_SEO.projects.path,
+});
 
 export default async function ProjectsPage() {
   const cms = await getPublicProjects();
@@ -30,6 +33,9 @@ export default async function ProjectsPage() {
       line: w.line,
       note: w.context,
       image: w.shots[0]?.src,
+      alt: w.shots[0]?.alt ?? w.title,
+      w: w.shots[0]?.w ?? 1600,
+      h: w.shots[0]?.h ?? 1000,
       tall: (w.shots[0]?.h ?? 0) > (w.shots[0]?.w ?? 0),
       live: w.live,
     })),
@@ -43,6 +49,9 @@ export default async function ProjectsPage() {
           line: p.lede || p.desc,
           note: volunteer ? VOLUNTEER_NOTE : undefined,
           image: volunteer ? undefined : (p.image ?? undefined),
+          alt: `${p.title} screenshot`,
+          w: 1600,
+          h: 1000,
           tall: false,
           live: volunteer ? undefined : (p.liveUrl ?? undefined),
         };
@@ -51,6 +60,12 @@ export default async function ProjectsPage() {
 
   return (
     <Shell agents={["opencode", "antigravity"]}>
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Home", path: "/" },
+          { name: "Work", path: "/projects" },
+        ])}
+      />
       <Smash
         className="smash-page"
         lines={["Things", "I built."]}
@@ -67,12 +82,13 @@ export default async function ProjectsPage() {
                   tabIndex={-1}
                   aria-hidden="true"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Shot
                     src={p.image}
                     alt=""
-                    loading={i > 1 ? "lazy" : undefined}
-                    draggable={false}
+                    width={p.w}
+                    height={p.h}
+                    sizes="(max-width: 700px) 100vw, 50vw"
+                    priority={i < 2}
                   />
                 </Link>
               </Hang>

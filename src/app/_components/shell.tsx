@@ -9,12 +9,14 @@ const block = localFont({
   src: "../../fonts/anybody.woff2",
   weight: "100 900",
   variable: "--block",
+  display: "swap",
   declarations: [{ prop: "font-stretch", value: "50% 150%" }],
 });
 const text = localFont({
   src: "../../fonts/schibsted.woff2",
   weight: "400 900",
   variable: "--text",
+  display: "swap",
 });
 
 /** The face of @ali.breaks.ai, for accents. */
@@ -23,6 +25,7 @@ const brand = localFont({
   style: "italic",
   weight: "400 900",
   variable: "--brand",
+  display: "swap",
 });
 
 /** Every public page. The dashboard keeps its own look from globals.css. */
