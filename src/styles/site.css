@@ -2436,6 +2436,29 @@ html:has(.site) {
   max-width: 1060px;
   margin: 0 auto;
 }
+.project-gallery {
+  max-width: 1060px;
+  margin: clamp(44px, 5vw, 90px) auto 0;
+}
+.project-gallery h2 {
+  margin-bottom: 18px;
+  font-size: clamp(22px, 1.9vw, 32px);
+  font-stretch: 88%;
+  color: var(--sun);
+}
+.project-gallery-grid {
+  columns: 2;
+  column-gap: 14px;
+}
+.project-gallery figure {
+  margin: 0 0 14px;
+  break-inside: avoid;
+}
+.project-gallery img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
 .project-body {
   max-width: 41em;
   margin: clamp(44px, 5vw, 90px) auto 0;
@@ -3290,6 +3313,9 @@ html:has(.site) {
   }
   .fake button {
     font-size: 8.4vw;
+  }
+  .project-gallery-grid {
+    columns: 1;
   }
 }
 @media (max-width: 420px) {

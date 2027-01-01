@@ -21,8 +21,16 @@ export const revalidate = 86400;
 
 type Params = { params: Promise<{ slug: string }> };
 
-interface View extends Omit<Work, "shots"> {
-  shots: { src: string; alt: string; w?: number; h?: number }[];
+interface PageShot {
+  src: string;
+  alt: string;
+  w?: number;
+  h?: number;
+}
+
+interface View extends Omit<Work, "shots" | "gallery"> {
+  shots: PageShot[];
+  gallery: PageShot[];
 }
 
 /**
@@ -34,16 +42,23 @@ async function load(slug: string): Promise<View | null> {
   const cms = await getPublicProjectBySlug(slug);
   if (local) {
     const volunteer = slug === VOLUNTEER_SLUG;
+    const cmsShot = cms?.image
+      ? { src: cms.image, alt: `${local.title} screenshot` }
+      : null;
+    const shots = local.shots.length ? local.shots : cmsShot ? [cmsShot] : [];
+    const gallery: PageShot[] = [...(local.gallery ?? [])];
+    if (
+      cmsShot &&
+      local.shots.length &&
+      ![...shots, ...gallery].some((s) => s.src === cmsShot.src)
+    ) {
+      gallery.push(cmsShot);
+    }
     return {
       ...local,
       context: volunteer ? VOLUNTEER_NOTE : local.context,
-      shots: volunteer
-        ? []
-        : local.shots.length
-          ? local.shots
-          : cms?.image
-            ? [{ src: cms.image, alt: `${local.title} screenshot` }]
-            : [],
+      shots: volunteer ? [] : shots,
+      gallery: volunteer ? [] : gallery,
       live: volunteer ? undefined : (local.live ?? cms?.liveUrl ?? undefined),
       repo: volunteer ? undefined : (local.repo ?? cms?.githubUrl ?? undefined),
     };
@@ -72,6 +87,7 @@ async function load(slug: string): Promise<View | null> {
       : cms.image
         ? [{ src: cms.image, alt: `${cms.title} screenshot` }]
         : [],
+    gallery: [],
   };
 }
 
@@ -235,6 +251,24 @@ export default async function ProjectPage({ params }: Params) {
             <Link href="/writing">Writing</Link>
           </p>
         </div>
+        {project.gallery.length > 0 && (
+          <section className="project-gallery" aria-label="Screenshots">
+            <h2>Screenshots</h2>
+            <div className="project-gallery-grid">
+              {project.gallery.map((s) => (
+                <figure key={s.src}>
+                  <Shot
+                    src={s.src}
+                    alt={s.alt}
+                    width={s.w ?? 1600}
+                    height={s.h ?? 1000}
+                    sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 520px"
+                  />
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
       </section>
       <Link className="next" href={`/projects/${next.slug}`}>
         <span>Next</span>

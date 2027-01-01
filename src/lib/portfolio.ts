@@ -26,10 +26,18 @@ export interface Work {
   live?: string;
   repo?: string;
   shots: Shot[];
+  gallery?: Shot[];
 }
 
 const wide = (src: string, alt: string, w = 1600, h = 1000): Shot => ({
   src: `/work/${src}.webp`,
+  alt,
+  w,
+  h,
+});
+
+const readme = (src: string, alt: string, w = 1440, h = 900): Shot => ({
+  src: `/projects/${src}.webp`,
   alt,
   w,
   h,
@@ -107,6 +115,28 @@ export const WORK: Work[] = [
         300,
       ),
     ],
+    gallery: [
+      readme("pentas-ai/login", "Pentas AI sign-in page for verified domain owners"),
+      readme("pentas-ai/signup", "Pentas AI create-account screen"),
+      readme("pentas-ai/overview-empty", "Pentas AI empty overview after sign-up"),
+      readme("pentas-ai/inspect-ready", "Pentas AI Inspect console ready to run checks"),
+      readme("pentas-ai/inspect-result", "Pentas AI live Inspect result for example.com with score and findings"),
+      readme("pentas-ai/inspect-blocked", "Pentas AI gateway refusing an unverified host before any request"),
+      readme("pentas-ai/overview", "Pentas AI overview with recent assessments and a gateway refusal"),
+      readme("pentas-ai/assessment-detail", "Pentas AI assessment detail with score and gateway decisions"),
+      readme("pentas-ai/targets", "Pentas AI targets list after a scored run"),
+      readme("pentas-ai/target-detail", "Pentas AI verified target detail with ownership proof and scope"),
+      readme("pentas-ai/assessments", "Pentas AI assessment history"),
+      readme("pentas-ai/audit", "Pentas AI hash-chained audit log of gateway decisions"),
+      readme("pentas-ai/tools", "Pentas AI defensive tools registry"),
+      readme("pentas-ai/tools-offensive", "Pentas AI offensive tools disabled in defensive mode"),
+      readme("pentas-ai/settings", "Pentas AI settings with locked gateway rules"),
+      readme("pentas-ai/worker", "Pentas AI worker status screen"),
+      readme("pentas-ai/chat", "Pentas AI chat agent with gateway panel"),
+      readme("pentas-ai/specialist", "Pentas AI specialist mode for deeper defensive investigations"),
+      readme("pentas-ai/schedules", "Pentas AI recurring re-test schedules"),
+      readme("pentas-ai/analytics", "Pentas AI usage and gateway decision analytics"),
+    ],
   },
   {
     slug: "code-muhafiz",
@@ -161,6 +191,17 @@ export const WORK: Work[] = [
     live: "https://code-muhafiz.vercel.app",
     repo: repo("Code-Muhafiz"),
     shots: [wide("code-muhafiz", "Code Muhafiz home page", 1800, 1125)],
+    gallery: [
+      readme("code-muhafiz/home-scan", "Code Muhafiz home page with the GitHub repository scan form", 1600, 1133),
+      readme("code-muhafiz/home-upload", "Code Muhafiz home page with the Upload Folder drop zone", 1600, 1133),
+      readme("code-muhafiz/report-overview", "Code Muhafiz scan report showing risk score 100 and a template summary", 1600, 1133),
+      readme("code-muhafiz/report-findings", "Code Muhafiz expanded critical finding for crossenv with recommended fix", 1600, 1133),
+      readme("code-muhafiz/report-explain", "Code Muhafiz Explain Finding panel with template explanation", 1600, 1133),
+      readme("code-muhafiz/report-dependencies", "Code Muhafiz dependencies tab listing flagged packages", 1600, 1133),
+      readme("code-muhafiz/reports-list", "Code Muhafiz saved reports list with the trap-app scan", 1600, 1133),
+      readme("code-muhafiz/agent-panel", "Code Muhafiz Agent tab showing simulated identity and registration", 1600, 1133),
+      readme("code-muhafiz/cli-scan", "Code Muhafiz CLI scan terminal output for trap-app", 1400, 1592),
+    ],
   },
   {
     slug: "nsct-prompt-practice",
@@ -206,6 +247,13 @@ export const WORK: Work[] = [
     live: "https://nsct-prompt-practice.vercel.app",
     repo: repo("nsct-prompt-practice"),
     shots: [wide("nsct-practice", "NSCT Prompt Practice home page")],
+    gallery: [
+      readme("nsct-prompt-practice/practice", "NSCT Prompt Practice scenario list with remaining allowances"),
+      readme("nsct-prompt-practice/test", "NSCT Prompt Practice timed 30-minute prompt sheet"),
+      readme("nsct-prompt-practice/report", "NSCT Prompt Practice marked report with rubric evidence"),
+      readme("nsct-prompt-practice/admin", "NSCT Prompt Practice admin results by institution"),
+      readme("nsct-prompt-practice/admin-access", "NSCT Prompt Practice admin team management"),
+    ],
   },
   {
     slug: "maslasolve",
@@ -254,6 +302,13 @@ export const WORK: Work[] = [
     shots: [
       wide("maslasolve-lahore", "MaslaSolve map of reports in Lahore", 892, 1800),
       wide("maslasolve-report", "MaslaSolve screen for a new report", 780, 1688),
+    ],
+    gallery: [
+      readme("maslasolve/02-feed", "MaslaSolve citizen issue feed ranked by priority", 936, 1800),
+      readme("maslasolve/04-report", "MaslaSolve text reporting flow with category, priority, and map pin", 920, 1800),
+      readme("maslasolve/03-issue", "MaslaSolve issue detail with photo, votes, and status tracker", 936, 1800),
+      readme("maslasolve/05-dashboard", "MaslaSolve operations inbox, metrics, and issue density heatmap", 1600, 1000),
+      readme("maslasolve/06-dashboard-detail", "MaslaSolve dashboard drawer for a selected issue", 1600, 1000),
     ],
   },
   {
@@ -305,6 +360,15 @@ export const WORK: Work[] = [
     live: "https://spherex-drift.vercel.app",
     repo: repo("spherex-drift"),
     shots: [wide("spherex-drift", "SPHEREx Drift showing a patch of infrared sky")],
+    gallery: [
+      readme("spherex-drift/trail", "SPHEREx Drift rainbow trail composite of WISE 0855"),
+      readme("spherex-drift/difference", "SPHEREx Drift difference view isolating changing sources"),
+      readme("spherex-drift/spectrum", "SPHEREx Drift spectrum panel measuring surface brightness"),
+      readme("spherex-drift/motion", "SPHEREx Drift Find movers result for WISE 0855"),
+      readme("spherex-drift/brightness", "SPHEREx Drift WISE brightness curve for RW Aurigae"),
+      readme("spherex-drift/barnard", "SPHEREx Drift infrared view of Barnard's Star"),
+      readme("spherex-drift/filmstrip", "SPHEREx Drift observation date filmstrip"),
+    ],
   },
   {
     slug: "skillweave",
@@ -347,6 +411,13 @@ export const WORK: Work[] = [
     live: "https://skillweave-umber.vercel.app",
     repo: repo("skill-tree"),
     shots: [wide("skillweave", "SkillWeave skill map")],
+    gallery: [
+      readme("skillweave/search", "SkillWeave search results for React on the Midnight theme", 1600, 1000),
+      readme("skillweave/skill-detail", "SkillWeave React skill card with proficiency stars and roadmap guide", 1600, 1000),
+      readme("skillweave/skill-library", "SkillWeave skill library filtered to Frontend", 1600, 1000),
+      readme("skillweave/learning-goals", "SkillWeave goal picker with six role routes", 1600, 1000),
+      readme("skillweave/moonstone-theme", "SkillWeave Frontend skill map on the Moonstone theme", 1600, 1000),
+    ],
   },
   {
     slug: "bas-click-karo",
@@ -385,6 +456,17 @@ export const WORK: Work[] = [
     live: "https://bas-click-karo.vercel.app",
     repo: repo("Bas-Click-Karo"),
     shots: [wide("bas-click-karo", "Bas Click Karo street scene", 1800, 1125)],
+    gallery: [
+      readme("bas-click-karo/02-chai-chat", "Bas Click Karo chai vendor conversation"),
+      readme("bas-click-karo/03-rickshaw-ride", "Bas Click Karo rickshaw ride with driver chat"),
+      readme("bas-click-karo/04-mohalla-gossip", "Bas Click Karo Mohalla Gossip WhatsApp-style group chat"),
+      readme("bas-click-karo/05-music-player", "Bas Click Karo Good Music cassette player"),
+      readme("bas-click-karo/06-cricket-over", "Bas Click Karo street cricket overlay"),
+      readme("bas-click-karo/07-load-shedding", "Bas Click Karo load shedding blackout overlay"),
+      readme("bas-click-karo/08-pakistani-quiz", "Bas Click Karo Pakistani citizenship quiz modal"),
+      readme("bas-click-karo/09-cat-chat", "Bas Click Karo Billo the cat conversation"),
+      readme("bas-click-karo/10-uncle-boss-fight", "Bas Click Karo Uncle boss fight modal"),
+    ],
   },
   {
     slug: "claude-code-commit-reviewer",
@@ -418,7 +500,13 @@ export const WORK: Work[] = [
     ],
     stack: ["Bash", "Git", "Claude Code"],
     repo: repo("Claude-Code-Commit-Reviewer"),
-    shots: [],
+    shots: [
+      readme("claude-code-commit-reviewer/cli-help", "Commit Reviewer command-line help and usage", 801, 843),
+    ],
+    gallery: [
+      readme("claude-code-commit-reviewer/cli-flags", "Commit Reviewer version flag and staged dry-run of a password-reset change", 1099, 557),
+      readme("claude-code-commit-reviewer/cli-dry-run", "Commit Reviewer dry-run preview of the last commit diff", 961, 645),
+    ],
   },
   {
     slug: "hash-and-crack",
@@ -509,7 +597,17 @@ export const WORK: Work[] = [
     ],
     live: "https://hisaabscore.vercel.app",
     repo: repo("HisaabScore"),
-    shots: [],
+    shots: [
+      readme("hisaabscore/01-landing", "HisaabScore landing page for alternative credit scoring"),
+    ],
+    gallery: [
+      readme("hisaabscore/02-login", "HisaabScore login page"),
+      readme("hisaabscore/03-signup", "HisaabScore sign-up page"),
+      readme("hisaabscore/05-dashboard", "HisaabScore dashboard with alternative credit score and cash flow charts"),
+      readme("hisaabscore/04-transactions", "HisaabScore transaction history and filters"),
+      readme("hisaabscore/06-documents", "HisaabScore document upload screen"),
+      readme("hisaabscore/07-reports", "HisaabScore generated alternative credit report"),
+    ],
   },
 ];
 
