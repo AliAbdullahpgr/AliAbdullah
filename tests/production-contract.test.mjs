@@ -63,6 +63,33 @@ test("detail pages fetch by slug and generateStaticParams from the CMS", async (
   assert.match(articlePage, /getPublicArticles/);
 });
 
+test("RAF-SP shows its screenshots without exposing live or repo links", async () => {
+  const portfolio = await readProjectFile("src/lib/portfolio.ts");
+  for (const shot of [
+    "01-landing",
+    "04-login",
+    "05-mri-dashboard",
+    "06-requests",
+    "07-super-admin",
+  ]) {
+    assert.match(portfolio, new RegExp(`readme\\("raf-sp-platform/${shot}"`));
+  }
+  assert.doesNotMatch(portfolio, /02-mri-public/);
+
+  const projectPage = await readProjectFile("src/app/projects/[slug]/page.tsx");
+  assert.doesNotMatch(projectPage, /gallery: volunteer \? \[\] : gallery/);
+  assert.match(projectPage, /shots: volunteer \? \[\] : shots/);
+  assert.match(projectPage, /live: volunteer \? undefined/);
+  assert.match(projectPage, /repo: volunteer \? undefined/);
+
+  const archive = await readProjectFile("src/app/projects/page.tsx");
+  assert.match(archive, /live: volunteer \? undefined/);
+
+  const facts = await readProjectFile("src/server/facts.ts");
+  assert.match(facts, /volunteer \? null : \(w\.live/);
+  assert.match(facts, /volunteer \? null : \(w\.repo/);
+});
+
 test("legacy static content file is removed", async () => {
   assert.equal(
     await exists("src/app/_data/public-content.ts"),
